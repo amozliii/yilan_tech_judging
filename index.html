@@ -22,7 +22,6 @@
       margin: 0;
       padding: 0;
     }
-    /* MUJI 溫潤極簡色票與元件 */
     .muji-card {
       background-color: #FFFFFF;
       border: 1px solid #E5E0D8;
@@ -58,7 +57,6 @@
       border-color: #C85A32;
       background-color: #FFFFFF;
     }
-    /* 評分滑桿樣式 */
     input[type="range"].muji-slider {
       -webkit-appearance: none;
       width: 100%;
@@ -87,7 +85,6 @@
       border: 2px solid #FFFFFF;
       box-shadow: 0 1px 4px rgba(0,0,0,0.25);
     }
-    /* 表格不換行優化 */
     .score-cell {
       white-space: nowrap;
     }
@@ -98,7 +95,6 @@
   <!-- 頂部全域導覽列 -->
   <header id="top-navbar" class="hidden bg-white border-b border-[#E5E0D8] sticky top-0 z-30">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- 左側品牌標題 -->
       <div class="flex items-center gap-3 min-w-0">
         <span class="px-2.5 py-1 text-xs font-bold rounded bg-[#F7ECE6] text-[#C85A32] shrink-0">115學年度</span>
         <h1 class="font-bold text-base sm:text-lg text-[#2B2A27] truncate">
@@ -106,9 +102,7 @@
         </h1>
       </div>
 
-      <!-- 右側工具與管理選單 -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- 字體縮放控制 -->
         <div class="hidden md:flex items-center bg-[#F7F5F0] border border-[#E5E0D8] rounded-lg p-0.5 text-xs">
           <span class="px-2 text-[#6E6A63]">字體</span>
           <button onclick="setFontScale(0.9)" id="font-btn-sm" class="px-2 py-1 rounded font-medium hover:bg-white transition">小</button>
@@ -116,14 +110,12 @@
           <button onclick="setFontScale(1.12)" id="font-btn-lg" class="px-2 py-1 rounded font-medium hover:bg-white transition">大</button>
         </div>
 
-        <!-- 目前登入者身分徽章 -->
         <div id="user-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8] text-xs">
           <span class="w-2 h-2 rounded-full bg-[#4F7759]"></span>
           <span id="user-display-name" class="font-bold text-[#2B2A27]"></span>
           <span id="user-role-tag" class="text-[#6E6A63]"></span>
         </div>
 
-        <!-- 管理員專屬右上角下拉選單 -->
         <div id="admin-menu-wrapper" class="relative hidden">
           <button onclick="toggleAdminDropdown()" class="muji-btn-primary px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm">
             <span>系統管理選單</span>
@@ -133,11 +125,11 @@
             <button id="menu-item-scores" onclick="switchAdminTab('scores'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium">
               <span>📊</span><span>1. 成績總表與評語匯出</span>
             </button>
-            <button id="menu-item-judges" onclick="switchAdminTab('judges'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium">
-              <span>🧑‍⚖️</span><span>2. 評審帳號與權限維護</span>
-            </button>
             <button id="menu-item-works" onclick="switchAdminTab('works'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium">
-              <span>📁</span><span>3. 參賽作品匯入與形式審查</span>
+              <span>📁</span><span>2. 參賽作品管理與分組匯入</span>
+            </button>
+            <button id="menu-item-judges" onclick="switchAdminTab('judges'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium">
+              <span>🧑‍⚖️</span><span>3. 評審帳號與權限維護</span>
             </button>
             <button id="menu-item-coadmins" onclick="switchAdminTab('coadmins'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium text-[#C85A32]">
               <span>🛡️</span><span>4. 共同管理者與權限設定</span>
@@ -149,7 +141,6 @@
           </div>
         </div>
 
-        <!-- 登出按鈕 -->
         <button onclick="logout()" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs sm:text-sm font-bold">
           登出
         </button>
@@ -157,7 +148,7 @@
     </div>
   </header>
 
-  <!-- ==================== 視圖 1：首次啟用設定精靈（僅在尚未設定最高管理員時顯示） ==================== -->
+  <!-- ==================== 視圖 1：首次啟用設定精靈 ==================== -->
   <main id="view-setup" class="hidden flex-1 flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-lg p-6 sm:p-8">
       <div class="flex items-center gap-2 mb-3">
@@ -191,7 +182,6 @@
         </button>
       </form>
 
-      <!-- 單機 JSON 備份還原入口（方便換電腦時直接載入既有設定） -->
       <div class="mt-6 pt-5 border-t border-[#E5E0D8] flex items-center justify-between gap-3">
         <span class="text-xs text-[#6E6A63]">已有單機系統備份檔（.json）？</span>
         <label class="muji-btn-secondary px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
@@ -204,4 +194,447 @@
 
   <!-- ==================== 視圖 2：純帳號密碼正式登入入口 ==================== -->
   <main id="view-login" class="hidden flex-1 flex items-center justify-center p-4">
-    <div class="muji-card w-full max-w-
+    <div class="muji-card w-full max-w-md p-6 sm:p-8">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded bg-[#F7ECE6] text-[#C85A32]">115學年度</span>
+        <span class="text-xs font-medium text-[#6E6A63]">宜蘭縣政府教育處</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#2B2A27]">115學年度宜蘭縣資訊科技應用競賽</h2>
+      <p class="text-lg font-bold text-[#C85A32] mt-0.5">線上評審系統</p>
+      <p class="text-xs sm:text-sm text-[#6E6A63] mt-2 mb-6">請輸入配發之評審委員或系統管理員帳號密碼登入</p>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold mb-1.5">帳號</label>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="請輸入帳號" class="muji-input w-full px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-1.5">密碼</label>
+          <div class="relative">
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="請輸入密碼" class="muji-input w-full px-3.5 py-2.5 pr-10 text-sm" />
+            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6A63] hover:text-[#2B2A27] text-sm" title="顯示或隱藏密碼">
+              👁️
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="muji-btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-sm mt-2">
+          ➔ 登入系統
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-[#E5E0D8] text-xs text-[#6E6A63] text-center">
+        忘記帳號密碼請聯繫縣市競賽承辦單位重設
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 視圖 3：評審委員雙欄工作台 ==================== -->
+  <main id="view-judge" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
+    <div class="muji-card p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="text-sm font-bold text-[#2B2A27]">負責評審組別：</label>
+        <select id="judge-category-select" onchange="onJudgeCategoryChange()" class="muji-input px-3 py-2 text-sm font-bold text-[#C85A32]"></select>
+        <span id="judge-rubric-badge" class="px-2.5 py-1 rounded-md bg-[#F7F5F0] border border-[#E5E0D8] text-xs font-medium text-[#6E6A63]"></span>
+      </div>
+      <div class="flex items-center gap-4 text-xs sm:text-sm">
+        <div>本組作品總數：<strong id="judge-total-count" class="text-[#2B2A27]">0</strong> 件</div>
+        <div>已完成評分：<strong id="judge-done-count" class="text-[#4F7759]">0</strong> 件</div>
+        <div>尚未評分：<strong id="judge-pending-count" class="text-[#C85A32]">0</strong> 件</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 muji-card p-4 sm:p-5 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
+          <button onclick="navigateWork(-1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0">
+            ◀ 上一件
+          </button>
+          <select id="judge-work-select" onchange="onJudgeWorkChange()" class="muji-input flex-1 px-3 py-2 text-sm font-bold"></select>
+          <button onclick="navigateWork(1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0">
+            下一件 ▶
+          </button>
+        </div>
+
+        <div id="work-info-bar" class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg p-3 mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="text-[#6E6A63]">隊伍編號：</span>
+            <strong id="work-team-label" class="text-[#2B2A27] mr-3"></strong>
+            <span class="text-[#6E6A63]">作品名稱：</span>
+            <strong id="work-title-label" class="text-[#2B2A27]"></strong>
+          </div>
+          <div id="work-external-links" class="flex items-center gap-2"></div>
+        </div>
+
+        <div id="s300-login-hint" class="hidden mb-3 px-3 py-2 rounded-lg bg-[#FDF8EC] border border-[#EAD7A4] text-xs text-[#7A5B14] flex flex-wrap items-center justify-between gap-2">
+          <span>💡 若下方作品畫面顯示未登入或空白，請先點擊右側按鈕登入一次縣網評審帳號，再按「重新載入畫面」。</span>
+          <div class="flex items-center gap-2">
+            <a href="https://s300.ilc.edu.tw/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-[#7A5B14] text-white font-bold hover:opacity-90">開啟 s300 登入</a>
+            <button type="button" onclick="reloadWorkIframe()" class="px-2.5 py-1 rounded bg-white border border-[#D4B975] font-bold">重新載入畫面</button>
+          </div>
+        </div>
+
+        <div id="work-preview-container" class="w-full h-[460px] sm:h-[520px] rounded-xl border border-[#E5E0D8] bg-[#FAF9F6] overflow-hidden relative flex items-center justify-center"></div>
+      </div>
+
+      <div class="lg:col-span-5 muji-card p-4 sm:p-5">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E5E0D8]">
+          <div>
+            <h3 class="font-bold text-base text-[#2B2A27]">評分指標與給分</h3>
+            <p id="rubric-subtitle" class="text-xs text-[#6E6A63] mt-0.5"></p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-[#6E6A63] block">本件給分總計</span>
+            <span id="judge-current-total" class="text-2xl font-bold text-[#C85A32]">0</span>
+            <span class="text-xs text-[#6E6A63]"> / 100</span>
+          </div>
+        </div>
+
+        <div id="rubric-sliders-container" class="space-y-4 mb-5"></div>
+
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-sm font-bold text-[#2B2A27]">評審質性評語與建議</label>
+            <button type="button" onclick="insertQuickComment()" class="text-xs text-[#C85A32] hover:underline font-medium">+ 插入常用鼓勵評語</button>
+          </div>
+          <textarea id="judge-comment-input" rows="4" placeholder="請輸入對本件作品的優點肯定或改進建議..." class="muji-input w-full p-3 text-sm"></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" onclick="saveJudgeScore(false)" class="muji-btn-primary flex-1 py-3 rounded-xl font-bold text-sm shadow-sm">
+            儲存本件評分
+          </button>
+          <button type="button" onclick="saveJudgeScore(true)" class="muji-btn-secondary px-4 py-3 rounded-xl font-bold text-sm">
+            儲存並跳下一件 ▶
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 視圖 4：系統管理員 / 共同管理者後台 ==================== -->
+  <main id="view-admin" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
+    <div class="flex flex-wrap gap-2 mb-5 border-b border-[#E5E0D8] pb-3">
+      <button id="tab-btn-scores" onclick="switchAdminTab('scores')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
+        📊 1. 成績總表與評語匯出
+      </button>
+      <button id="tab-btn-works" onclick="switchAdminTab('works')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
+        📁 2. 參賽作品管理與分組匯入
+      </button>
+      <button id="tab-btn-judges" onclick="switchAdminTab('judges')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
+        🧑‍⚖️ 3. 評審帳號與權限維護
+      </button>
+      <button id="tab-btn-coadmins" onclick="switchAdminTab('coadmins')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
+        🛡️ 4. 共同管理者與權限設定
+      </button>
+      <button id="tab-btn-backup" onclick="switchAdminTab('backup')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
+        💾 5. 系統單機備份與密碼設定
+      </button>
+    </div>
+
+    <!-- 分頁 1：成績總表與評語匯出 -->
+    <section id="admin-panel-scores" class="space-y-4">
+      <div class="muji-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="text-sm font-bold">檢視組別：</label>
+          <select id="admin-score-category" onchange="renderAdminScoreTable()" class="muji-input px-3 py-2 text-sm font-bold text-[#C85A32]"></select>
+          <span id="admin-score-summary" class="text-xs text-[#6E6A63]"></span>
+        </div>
+        <button onclick="exportScoresCSV()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-sm font-bold shadow-sm">
+          ⬇ 下載本組成績與雙評審評語總表 (CSV)
+        </button>
+      </div>
+
+      <div class="muji-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#FAF9F6] border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
+                <th class="py-3 px-4 font-bold">隊伍編號</th>
+                <th class="py-3 px-4 font-bold">繳交作品</th>
+                <th class="py-3 px-4 font-bold score-cell">評審 A 分數</th>
+                <th class="py-3 px-4 font-bold score-cell">評審 B 分數</th>
+                <th class="py-3 px-4 font-bold score-cell">原始平均</th>
+                <th class="py-3 px-4 font-bold score-cell">創用 CC 扣分</th>
+                <th class="py-3 px-4 font-bold score-cell text-[#C85A32]">核定總分</th>
+                <th class="py-3 px-4 font-bold">雙評審評語摘要</th>
+              </tr>
+            </thead>
+            <tbody id="admin-score-tbody" class="divide-y divide-[#E5E0D8]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：參賽作品管理與「分組獨立匯入」（核心優化區） -->
+    <section id="admin-panel-works" class="hidden space-y-5">
+      <!-- 頂部目標組別鎖定與分組 CSV 匯入區 -->
+      <div class="muji-card p-5 border-2 border-[#C85A32]/30 bg-[#FFFDFB]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-[#E5E0D8]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-2.5 py-1 rounded bg-[#F7ECE6] text-[#C85A32] text-xs font-bold">步驟 1：選擇目標組別</span>
+            <select id="admin-target-work-category" onchange="onTargetWorkCategoryChange()" class="muji-input px-3.5 py-2 text-sm sm:text-base font-bold text-[#C85A32] border-[#C85A32]">
+            </select>
+            <span id="target-category-count-badge" class="px-2.5 py-1 rounded-full bg-[#EFECE6] text-xs font-bold text-[#2B2A27]">
+              目前共 0 件
+            </span>
+          </div>
+          <div class="text-xs text-[#6E6A63]">
+            💡 上傳 CSV 時，系統將<strong>僅針對左側選定的這個組別</strong>進行匯入，完全不會覆蓋或影響其他組別資料。
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded bg-[#EFECE6] text-[#2B2A27] text-xs font-bold">步驟 2：匯入該組作品 CSV</span>
+              <span class="text-xs text-[#6E6A63]">支援縣網擷取清單（4 欄）或標準清單（5 欄），皆自動歸入上方選定組別</span>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-[#2B2A27] cursor-pointer pt-1">
+              <input type="checkbox" id="csv-overwrite-checkbox" checked class="rounded text-[#C85A32]" />
+              <span>覆蓋更新「<span id="overwrite-target-label" class="text-[#C85A32]">目前選定組別</span>」既有作品（取消勾選則為追加至該組清單）</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="downloadWorkTemplateCSV()" class="muji-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-bold">
+              ⬇ 下載 CSV 範本
+            </button>
+            <label class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold cursor-pointer shadow-sm">
+              📂 上傳「<span id="upload-btn-cat-label">選定組別</span>」CSV 檔案
+              <input type="file" accept=".csv" onchange="handleImportWorksCSV(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方左右雙欄：左側單筆新增（自動帶入上方選定組別）＋ 右側該組作品清單 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-4 muji-card p-5">
+          <h3 class="font-bold text-base mb-1">＋ 單筆新增參賽作品</h3>
+          <p class="text-xs text-[#6E6A63] mb-4">將直接新增至目前選定的目標組別</p>
+          <form onsubmit="handleAddSingleWork(event)" class="space-y-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">目標參賽組別</label>
+              <input type="text" id="single-work-category-display" readonly class="muji-input w-full px-3 py-2 font-bold text-[#C85A32] bg-[#F7F5F0]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold mb-1">隊伍編號與學校 *</label>
+                <input type="text" id="single-work-team" required placeholder="例如：第001號" class="muji-input w-full px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">作品類型 *</label>
+                <select id="single-work-type" class="muji-input w-full px-3 py-2">
+                  <option value="SCRATCH">SCRATCH</option>
+                  <option value="APP">APP</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">繳交作品名稱 *</label>
+              <input type="text" id="single-work-title" required placeholder="例如：智慧找零機器人" class="muji-input w-full px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">作品網址（缺繳可留空）</label>
+              <input type="url" id="single-work-url" placeholder="https://s300.ilc.edu.tw/projects/..." class="muji-input w-full px-3 py-2" />
+            </div>
+            <button type="submit" class="muji-btn-primary w-full py-2.5 rounded-lg font-bold text-xs shadow-sm mt-1">
+              新增至本組作品庫
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-8 muji-card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-base">
+              「<span id="works-list-cat-title" class="text-[#C85A32]"></span>」作品與創用 CC 形式審查清單
+            </h3>
+            <span class="text-xs text-[#6E6A63]">勾選「未放創用 CC」將自動於核定總分扣除 1.0 分</span>
+          </div>
+          <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="sticky top-0 bg-[#FAF9F6] z-10">
+                <tr class="border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
+                  <th class="py-2.5 px-3 font-bold">隊伍編號</th>
+                  <th class="py-2.5 px-3 font-bold">繳交作品</th>
+                  <th class="py-2.5 px-3 font-bold">類型</th>
+                  <th class="py-2.5 px-3 font-bold">作品連結</th>
+                  <th class="py-2.5 px-3 font-bold text-center">形式審查（創用 CC）</th>
+                  <th class="py-2.5 px-3 font-bold text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="admin-works-tbody" class="divide-y divide-[#E5E0D8]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：評審帳號與權限維護 -->
+    <section id="admin-panel-judges" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-4 muji-card p-5">
+        <h3 id="judge-form-title" class="font-bold text-base mb-4">新增評審委員帳號</h3>
+        <form onsubmit="handleSaveJudge(event)" class="space-y-3.5">
+          <input type="hidden" id="edit-judge-id" value="" />
+          <div>
+            <label class="block text-xs font-bold mb-1">評審姓名</label>
+            <input type="text" id="judge-input-name" required placeholder="例如：王大明 教授" class="muji-input w-full px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">登入帳號（不可重複）</label>
+            <input type="text" id="judge-input-username" required placeholder="例如：judge_01" class="muji-input w-full px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">登入密碼</label>
+            <input type="text" id="judge-input-password" required placeholder="請設定密碼" class="muji-input w-full px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5">授權評審組別（可複選）</label>
+            <div id="judge-category-checkboxes" class="space-y-1.5 max-h-48 overflow-y-auto p-2.5 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8] text-xs"></div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="submit" class="muji-btn-primary flex-1 py-2.5 rounded-lg font-bold text-sm">儲存評審帳號</button>
+            <button type="button" id="cancel-edit-judge-btn" onclick="resetJudgeForm()" class="hidden muji-btn-secondary px-3 py-2.5 rounded-lg font-bold text-sm">取消</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="lg:col-span-8 muji-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-base">已建立評審委員清冊</h3>
+          <span id="judges-count-label" class="text-xs text-[#6E6A63]"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#FAF9F6] border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
+                <th class="py-2.5 px-3 font-bold">姓名</th>
+                <th class="py-2.5 px-3 font-bold">登入帳號</th>
+                <th class="py-2.5 px-3 font-bold">密碼</th>
+                <th class="py-2.5 px-3 font-bold">負責評審組別</th>
+                <th class="py-2.5 px-3 font-bold text-right">管理操作</th>
+              </tr>
+            </thead>
+            <tbody id="admin-judges-tbody" class="divide-y divide-[#E5E0D8]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 4：共同管理者與權限設定 -->
+    <section id="admin-panel-coadmins" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 muji-card p-5">
+        <h3 class="font-bold text-base mb-1">新增共同管理者（Co-Admin）</h3>
+        <p class="text-xs text-[#6E6A63] mb-4">可為協辦學校工作人員建立子管理帳號，並限制可操作的後台模組與組別範圍。</p>
+        <form onsubmit="handleAddCoAdmin(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block font-bold mb-1">共同管理者姓名 / 單位</label>
+            <input type="text" id="coadmin-name" required placeholder="例如：協辦學校資訊組長" class="muji-input w-full px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">登入帳號</label>
+              <input type="text" id="coadmin-username" required placeholder="例如：staff_01" class="muji-input w-full px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">登入密碼</label>
+              <input type="text" id="coadmin-password" required placeholder="設定密碼" class="muji-input w-full px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1.5">開放後台功能模組</label>
+            <div class="space-y-1.5 p-2.5 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8]">
+              <label class="flex items-center gap-2"><input type="checkbox" id="perm-scores" checked /> <span>1. 檢視成績總表與匯出報表</span></label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="perm-works" checked /> <span>2. 參賽作品管理與分組匯入</span></label>
+              <label class="flex items-center gap-2"><input type="checkbox" id="perm-judges" /> <span>3. 維護評審帳號（新增/修改/刪除）</span></label>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1.5">授權管理組別範圍</label>
+            <div id="coadmin-category-checkboxes" class="space-y-1.5 max-h-40 overflow-y-auto p-2.5 rounded-lg bg-[#FAF9F6] border border-[#E5E0D8]"></div>
+          </div>
+          <button type="submit" class="muji-btn-primary w-full py-2.5 rounded-lg font-bold text-sm">建立共同管理者</button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 muji-card p-5">
+        <h3 class="font-bold text-base mb-4">現有共同管理者清冊</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#FAF9F6] border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
+                <th class="py-2.5 px-3 font-bold">姓名 / 帳號</th>
+                <th class="py-2.5 px-3 font-bold">開放功能</th>
+                <th class="py-2.5 px-3 font-bold">授權組別</th>
+                <th class="py-2.5 px-3 font-bold text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="admin-coadmins-tbody" class="divide-y divide-[#E5E0D8]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 5：系統單機備份與密碼設定 -->
+    <section id="admin-panel-backup" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="muji-card p-5 space-y-4">
+        <h3 class="font-bold text-base">單機資料備份與還原（JSON 授權檔）</h3>
+        <p class="text-xs text-[#6E6A63] leading-relaxed">
+          建議每次新增評審帳號、匯入參賽作品或完成階段性評分後，下載一份完整系統備份檔保存。若更換電腦操作，直接匯入該檔案即可完整還原。
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button type="button" onclick="exportSystemBackup()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs font-bold shadow-sm">
+            ⬇ 下載完整系統備份檔 (.json)
+          </button>
+          <label class="muji-btn-secondary px-4 py-2.5 rounded-lg text-xs font-bold cursor-pointer">
+            ⬆ 匯入系統備份檔還原
+            <input type="file" accept=".json" onchange="importSystemBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div id="super-admin-password-card" class="muji-card p-5">
+        <h3 class="font-bold text-base mb-3">修改最高管理員登入密碼</h3>
+        <form onsubmit="handleChangeSuperPassword(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold mb-1">新密碼（至少 6 碼）</label>
+            <input type="password" id="new-super-password" required minlength="6" placeholder="請輸入新密碼" class="muji-input w-full px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="muji-btn-primary px-4 py-2.5 rounded-lg font-bold text-xs">更新最高管理員密碼</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 置中高對比彈出式確認提醒視窗 ==================== -->
+  <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="muji-card w-full max-w-sm p-6 text-center shadow-xl">
+      <div id="modal-icon" class="w-12 h-12 rounded-full bg-[#EBF3ED] text-[#4F7759] flex items-center justify-center mx-auto mb-3 text-2xl font-bold">
+        ✓
+      </div>
+      <h4 id="modal-title" class="text-lg font-bold text-[#2B2A27] mb-1.5">操作完成</h4>
+      <p id="modal-message" class="text-sm text-[#6E6A63] mb-5"></p>
+      <button onclick="closeFeedbackModal()" class="muji-btn-primary w-full py-2.5 rounded-xl font-bold text-sm">
+        確定
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. 競賽組別與三套動態配分規則定義 ====================
+    const CATEGORIES = [
+      "國小 Scratch 動畫短片組",
+      "國小 Scratch 互動遊戲組",
+      "國中 Scratch 動畫短片組",
+      "國中 Scratch 互動遊戲組",
+      "國中 Scratch 生活應用組",
+      "國中 APP 遊戲組",
+      "國中 APP 生活應用組"
+    ];
+
+    function getRubricByCategory(cat) {
+      if (cat === "國中 APP 遊戲組") {
+        return {
+          label: "APP 遊戲組配分（30 / 30 / 35 / 5）",
+          criteria: [
+            { key: "c1", name: "創意與遊戲趣味性", max: 30,
