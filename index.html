@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>115學年度宜蘭縣資訊科技應用競賽線上評審系統 (V5 正式版)</title>
+  <title>115學年度宜蘭縣資訊科技應用競賽線上評審系統 (V6 正式版)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- React 18 & Babel Standalone CDN -->
@@ -28,7 +28,7 @@
       --text-muted: #706E67;
     }
     html {
-      font-size: 17px; /* 預設「中」= 17px，全站使用 rem 等比例縮放 */
+      font-size: 17px; /* 預設 Medium = 17px，全站文字使用 rem 等比例縮放 */
       transition: font-size 0.15s ease;
     }
     body {
@@ -38,7 +38,7 @@
       overflow-x: hidden;
       font-size: 1rem;
     }
-    /* 赤陶橘自訂拉桿樣式（完全採用 rem 相對單位，隨字體切換同步放大縮小） */
+    /* 赤陶橘自訂拉桿樣式（完全採用 rem 相對單位，隨字體縮放同步放大縮小） */
     input[type="range"].muji-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -77,25 +77,28 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
 
+    // 獨立 LocalStorage 儲存鍵，避免吃到任何舊版快取
+    const STORAGE_KEY = 'yilan_judging_v6_official_data';
+
     // =========================================================================
-    // 1. 三種組別獨立動態配分規則引擎（嚴格依照競賽評分標準）
+    // 1. 三種組別獨立動態配分規則引擎（嚴格依照競賽規格）
     // =========================================================================
     const RUBRIC_SETS = {
-      // 規則 A（適用所有 Scratch 5 個組別）
+      // 規則 A（所有 Scratch 5 個組別）
       SCRATCH_STD: [
         { key: 'c1', label: '1. 運算思維能力：技術力、技能', max: 30, hint: '程式結構邏輯、演算法運用與技術深度' },
         { key: 'c2', label: '2. 素養主題表達：表達力、知識', max: 30, hint: '主題切合度、知識正確性與情境傳達' },
         { key: 'c3', label: '3. 多元創造運用：創造力、情意', max: 30, hint: '發想原創性、美術互動與情意啟發' },
         { key: 'c4', label: '4. 特殊加分：特殊性、例外', max: 10, hint: '突破框架之創新亮點或特殊技術表現' }
       ],
-      // 規則 B（適用國中 APP 遊戲組）
+      // 規則 B（國中 APP 遊戲組）
       APP_GAME: [
         { key: 'c1', label: '1. 技巧性：程式寫作能力、技巧、流暢度', max: 30, hint: '程式架構穩定度、操作順暢不卡頓' },
         { key: 'c2', label: '2. 完整性：作品完成度', max: 30, hint: '關卡與功能完整達成率、無嚴重錯誤' },
         { key: 'c3', label: '3. 創意性：作品的創意、美觀、畫面角色安排妥適', max: 35, hint: '玩法創新、視覺美感與介面配置協調' },
         { key: 'c4', label: '4. 創用CC標示：在作品內標示創用CC', max: 5, hint: '作品內創用 CC 授權標示完整度（滿分 5 分）' }
       ],
-      // 規則 C（適用國中 APP 生活應用組）
+      // 規則 C（國中 APP 生活應用組）
       APP_LIFE: [
         { key: 'c1', label: '1. 能正確完成題目要求', max: 60, hint: '核心題目規格與功能邏輯正確達成度' },
         { key: 'c2', label: '2. UI介面流暢易用', max: 15, hint: '操作直覺性、版面清晰度與使用者體驗' },
@@ -104,7 +107,7 @@
       ]
     };
 
-    // 7 大競賽組別與雙評審配置
+    // 7 大資訊科技競賽組別與雙評審配置
     const CONTEST_GROUPS = [
       { id: 'JR-SC-LIFE', name: '國中 Scratch 生活應用組', level: '國中組', platform: 'Scratch', rubricKey: 'SCRATCH_STD', judges: ['黃亮文', '盧東華'] },
       { id: 'JR-APP-GAME', name: '國中 APP 遊戲組', level: '國中組', platform: 'APP', rubricKey: 'APP_GAME', judges: ['簡良諭', '黃信溢'] },
@@ -124,7 +127,7 @@
       '建議補充操作引導說明'
     ];
 
-    // 完整 10 位評審委員與縣市系統管理員帳號
+    // 完整 10 位獨立帳號評審委員（對應 14 人次組別配置）與系統管理員帳號
     const INITIAL_ACCOUNTS = [
       { id: 'J-01', role: 'JUDGE', username: 'huang_lw', password: '1234', name: '黃亮文', title: '評審委員', groupIds: ['JR-SC-LIFE'] },
       { id: 'J-02', role: 'JUDGE', username: 'lu_dh', password: '1234', name: '盧東華', title: '評審委員', groupIds: ['JR-SC-LIFE'] },
@@ -139,7 +142,7 @@
       { id: 'ADM-01', role: 'ADMIN', username: 'admin', password: 'admin123', name: '縣市系統管理員', title: '系統管理員', groupIds: CONTEST_GROUPS.map(g => g.id) }
     ];
 
-    // 初始參賽作品資料庫
+    // 初始參賽作品資料庫（涵蓋全部 7 大組別與創用 CC 審查狀態）
     const INITIAL_PROJECTS = [
       {
         id: 'P-101', teamAndSchool: '01隊 宜蘭縣立復興國中', groupId: 'JR-SC-LIFE',
@@ -276,6 +279,21 @@
       'J-04_P-201': { c1: 26, c2: 26, c3: 30, c4: 5, total: 87, flagMissingCC: false, comment: '遊戲完整度高，美術設計協調。', updatedAt: '10:52' }
     };
 
+    // 讀取 localStorage 中的 V6 正式版狀態（若無或損壞則回退預設值）
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.projects) && typeof parsed.scores === 'object') {
+          return parsed;
+        }
+      } catch (e) {
+        console.warn('LocalStorage read failed, using defaults.', e);
+      }
+      return null;
+    }
+
     // 將 Scratch 網址自動轉換為可內嵌的 /embed 網址
     function toScratchEmbedUrl(rawUrl) {
       if (!rawUrl) return '';
@@ -290,23 +308,38 @@
     // 2. 主應用程式元件
     // =========================================================================
     function App() {
-      const [currentUser, setCurrentUser] = useState(null);
-      const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS);
-      const [projects, setProjects] = useState(INITIAL_PROJECTS);
-      const [scores, setScores] = useState(INITIAL_SCORES);
+      const savedInit = useMemo(() => loadSavedState(), []);
 
-      // 【需求 1】全局動態字體縮放：'15px' (小) | '17px' (中-預設) | '19px' (大)
-      const [rootFontSize, setRootFontSize] = useState('17px');
+      const [currentUser, setCurrentUser] = useState(null);
+      const [accounts, setAccounts] = useState(() => savedInit?.accounts || INITIAL_ACCOUNTS);
+      const [projects, setProjects] = useState(() => savedInit?.projects || INITIAL_PROJECTS);
+      const [scores, setScores] = useState(() => savedInit?.scores || INITIAL_SCORES);
+
+      // 全局動態字體縮放：'15px' (Small) | '17px' (Medium 預設) | '19px' (Large)
+      const [rootFontSize, setRootFontSize] = useState(() => savedInit?.rootFontSize || '17px');
+
+      // 自動同步儲存所有異動至 localStorage（獨立鍵 yilan_judging_v6_official_data）
+      useEffect(() => {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ accounts, projects, scores, rootFontSize })
+          );
+        } catch (e) {
+          console.warn('LocalStorage save failed.', e);
+        }
+      }, [accounts, projects, scores, rootFontSize]);
+
       useEffect(() => {
         document.documentElement.style.fontSize = rootFontSize;
       }, [rootFontSize]);
 
-      // 【需求 2】嚴格帳密登入狀態（無任何一鍵快速登入按鈕）
+      // 純帳號密碼登入狀態（無任何快速登入按鈕）
       const [usernameInput, setUsernameInput] = useState('');
       const [passwordInput, setPasswordInput] = useState('');
       const [showPassword, setShowPassword] = useState(false);
       const [loginError, setLoginError] = useState('');
-      const [showAccountHintPopover, setShowAccountHintPopover] = useState(false);
+      const [showHintTooltip, setShowHintTooltip] = useState(false);
 
       // 評審工作台狀態
       const [selectedGroupId, setSelectedGroupId] = useState('');
@@ -316,18 +349,18 @@
       const [useLiveEmbed, setUseLiveEmbed] = useState(false);
       const [draftScore, setDraftScore] = useState({ c1: 24, c2: 24, c3: 24, c4: 8, flagMissingCC: false, comment: '' });
 
-      // 管理員後台分頁狀態：'summary' | 'projects' | 'accounts' | 'maintenance'
+      // 管理員後台分頁狀態：'summary' | 'accounts' | 'projects' | 'maintenance'
       const [adminTab, setAdminTab] = useState('summary');
       const [adminGroupFilter, setAdminGroupFilter] = useState('ALL');
 
-      // Toast 輕提示（用於評審儲存切換隊伍）
+      // Toast 輕提示
       const [toast, setToast] = useState(null);
       const triggerToast = (msg) => {
         setToast(msg);
         setTimeout(() => setToast(null), 3200);
       };
 
-      // 【需求 4】中央彈出視窗提醒（Popup Modal Notification）狀態
+      // 中央高對比彈出提醒視窗（Modal）
       const [popupModal, setPopupModal] = useState(null);
       const triggerPopupModal = ({ type = 'success', title, message }) => {
         setPopupModal({ type, title, message });
@@ -370,7 +403,7 @@
         setUsernameInput('');
         setPasswordInput('');
         setShowPassword(false);
-        setShowAccountHintPopover(false);
+        setShowHintTooltip(false);
 
         if (found.role === 'JUDGE') {
           const firstGroup = found.groupIds[0] || CONTEST_GROUPS[0].id;
@@ -486,10 +519,10 @@
         });
       };
 
-      // 全局字體縮放切換按鈕組（小 15px / 中 17px / 大 19px）
+      // 全局字體縮放切換元件（小 15px / 中 17px / 大 19px）
       const FontSizeSwitcher = () => (
         <div className="flex items-center bg-[#F6F5F0] p-[0.25rem] rounded-xl border border-[#E5E2DC]">
-          <span className="px-[0.5rem] text-[0.75rem] font-bold text-[#706E67] whitespace-nowrap">字體</span>
+          <span className="px-[0.5rem] text-[0.75rem] font-bold text-[#706E67] whitespace-nowrap">字體：</span>
           {[
             ['15px', '小'],
             ['17px', '中'],
@@ -511,7 +544,7 @@
         </div>
       );
 
-      // 中央彈出提醒視窗元件（Popup Modal Notification）
+      // 中央高對比彈出提醒視窗元件（Modal）
       const GlobalPopupModal = () => {
         if (!popupModal) return null;
         const isDanger = popupModal.type === 'danger' || popupModal.type === 'warning';
@@ -540,39 +573,37 @@
       };
 
       // =======================================================================
-      // 視圖 A：嚴格帳號密碼登入閘門（無一鍵快速登入按鈕）
+      // 視圖 A：純帳號密碼登入頁（無任何快速登入按鈕）
       // =======================================================================
       if (!currentUser) {
         return (
-          <div className="min-h-screen flex flex-col justify-center items-center p-[1rem] sm:p-[2rem] fade-in">
+          <div className="min-h-screen flex flex-col justify-center items-center p-[1rem] sm:p-[2rem] relative fade-in">
             <GlobalPopupModal />
 
-            <div className="max-w-[30rem] w-full bg-white rounded-3xl border border-[#E5E2DC] shadow-sm overflow-hidden">
-              {/* 頂部無印風標頭與字體大小切換 */}
-              <div className="p-[1.5rem] pb-[1.25rem] border-b border-[#E5E2DC] bg-[#FAF9F5] space-y-[0.85rem]">
-                <div className="flex items-center justify-between gap-[0.5rem]">
-                  <div className="flex items-center gap-[0.45rem]">
-                    <span className="px-[0.65rem] py-[0.15rem] rounded-full bg-[#E06D3B]/15 text-[#E06D3B] text-[0.75rem] font-bold">
-                      115學年度
-                    </span>
-                    <span className="text-[0.75rem] font-medium text-[#706E67]">宜蘭縣政府教育處</span>
-                  </div>
-                  <FontSizeSwitcher />
-                </div>
+            {/* 登入頁右上角固定放置「字體：小 / 中 / 大」切換按鈕 */}
+            <div className="fixed top-[1rem] right-[1rem] sm:top-[1.5rem] sm:right-[1.5rem] z-30">
+              <FontSizeSwitcher />
+            </div>
 
-                <div>
-                  <h1 className="text-[1.25rem] font-bold text-[#2B2A27] tracking-tight leading-snug">
-                    115學年度宜蘭縣資訊科技應用競賽
-                    <span className="block text-[1rem] text-[#E06D3B] mt-[0.15rem]">線上評審與管理系統</span>
-                  </h1>
-                  <p className="text-[0.8rem] text-[#706E67] mt-[0.35rem]">
-                    請輸入配發之評審委員或系統管理員帳號密碼登入
-                  </p>
+            <div className="max-w-[30rem] w-full bg-white rounded-3xl border border-[#E5E2DC] shadow-sm overflow-hidden">
+              <div className="p-[1.6rem] pb-[1.35rem] border-b border-[#E5E2DC] bg-[#FAF9F5] space-y-[0.5rem]">
+                <div className="flex items-center gap-[0.45rem]">
+                  <span className="px-[0.65rem] py-[0.15rem] rounded-full bg-[#E06D3B]/15 text-[#E06D3B] text-[0.75rem] font-bold">
+                    115學年度
+                  </span>
+                  <span className="text-[0.75rem] font-medium text-[#706E67]">宜蘭縣政府教育處</span>
                 </div>
+                <h1 className="text-[1.3rem] font-bold text-[#2B2A27] tracking-tight leading-snug">
+                  115學年度宜蘭縣資訊科技應用競賽
+                  <span className="block text-[1.02rem] text-[#E06D3B] mt-[0.15rem]">線上評審系統 (V6 正式版)</span>
+                </h1>
+                <p className="text-[0.8rem] text-[#706E67]">
+                  請輸入配發之評審委員或系統管理員帳號密碼登入
+                </p>
               </div>
 
-              {/* 帳號密碼驗證表單 */}
-              <form onSubmit={handleLoginSubmit} className="p-[1.5rem] space-y-[1.1rem]">
+              {/* 純帳號密碼輸入表單 */}
+              <form onSubmit={handleLoginSubmit} className="p-[1.6rem] space-y-[1.15rem]">
                 {loginError && (
                   <div className="p-[0.8rem] rounded-xl bg-[#D9534F]/10 border border-[#D9534F]/30 text-[0.82rem] text-[#D9534F] font-bold flex items-center gap-[0.5rem]">
                     <i data-lucide="alert-circle" className="w-[1rem] h-[1rem] shrink-0"></i>
@@ -594,8 +625,8 @@
                       autoComplete="username"
                       value={usernameInput}
                       onChange={(e) => { setUsernameInput(e.target.value); setLoginError(''); }}
-                      placeholder="請輸入登入帳號"
-                      className="w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] pl-[2.5rem] pr-[1rem] py-[0.7rem] text-[0.92rem] focus:bg-white focus:border-[#E06D3B] focus:outline-none transition"
+                      placeholder="請輸入帳號"
+                      className="w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] pl-[2.5rem] pr-[1rem] py-[0.72rem] text-[0.92rem] focus:bg-white focus:border-[#E06D3B] focus:outline-none transition"
                     />
                   </div>
                 </div>
@@ -614,8 +645,8 @@
                       autoComplete="current-password"
                       value={passwordInput}
                       onChange={(e) => { setPasswordInput(e.target.value); setLoginError(''); }}
-                      placeholder="請輸入登入密碼"
-                      className="w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] pl-[2.5rem] pr-[2.75rem] py-[0.7rem] text-[0.92rem] focus:bg-white focus:border-[#E06D3B] focus:outline-none transition"
+                      placeholder="請輸入密碼"
+                      className="w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] pl-[2.5rem] pr-[2.75rem] py-[0.72rem] text-[0.92rem] focus:bg-white focus:border-[#E06D3B] focus:outline-none transition"
                     />
                     <button
                       type="button"
@@ -637,27 +668,32 @@
                 </button>
               </form>
 
-              {/* 頁尾說明與低調小問號提示（無快速登入按鈕） */}
-              <div className="px-[1.5rem] py-[0.95rem] border-t border-[#E5E2DC] bg-[#FAF9F5] relative">
+              {/* 頁尾說明與低調小問號提示（滑鼠移過或點擊顯示測試帳密規則） */}
+              <div className="px-[1.6rem] py-[0.95rem] border-t border-[#E5E2DC] bg-[#FAF9F5] relative">
                 <div className="flex items-center justify-between text-[0.75rem] text-[#706E67]">
                   <span>忘記帳號密碼請聯繫縣市競賽承辦單位重設</span>
-                  <button
-                    type="button"
-                    onClick={() => setShowAccountHintPopover(prev => !prev)}
-                    title="測試帳號格式說明"
-                    className="w-[1.35rem] h-[1.35rem] rounded-full border border-[#E5E2DC] bg-white hover:border-[#E06D3B] text-[#706E67] hover:text-[#E06D3B] flex items-center justify-center text-[0.72rem] font-bold cursor-pointer shrink-0"
+                  <div
+                    className="relative"
+                    onMouseEnter={() => setShowHintTooltip(true)}
+                    onMouseLeave={() => setShowHintTooltip(false)}
                   >
-                    ?
-                  </button>
-                </div>
-
-                {showAccountHintPopover && (
-                  <div className="mt-[0.65rem] p-[0.75rem] rounded-xl bg-white border border-[#E5E2DC] text-[0.74rem] text-[#706E67] space-y-[0.25rem] fade-in">
-                    <div className="font-bold text-[#2B2A27]">系統預設測試帳密參考（須手動輸入）：</div>
-                    <div>• 管理員後台：<code className="bg-[#F6F5F0] px-1 rounded text-[#2B2A27]">admin</code> / <code className="bg-[#F6F5F0] px-1 rounded text-[#2B2A27]">admin123</code></div>
-                    <div>• 評審委員範例：<code className="bg-[#F6F5F0] px-1 rounded text-[#2B2A27]">huang_lw</code> 或 <code className="bg-[#F6F5F0] px-1 rounded text-[#2B2A27]">jian_ly</code> / 密碼 <code className="bg-[#F6F5F0] px-1 rounded text-[#2B2A27]">1234</code></div>
+                    <button
+                      type="button"
+                      onClick={() => setShowHintTooltip(prev => !prev)}
+                      aria-label="帳號格式說明"
+                      className="w-[1.35rem] h-[1.35rem] rounded-full border border-[#E5E2DC] bg-white hover:border-[#E06D3B] text-[#706E67] hover:text-[#E06D3B] flex items-center justify-center text-[0.72rem] font-bold cursor-pointer shrink-0"
+                    >
+                      ?
+                    </button>
+                    {showHintTooltip && (
+                      <div className="absolute bottom-[1.8rem] right-0 w-[18.5rem] p-[0.85rem] rounded-2xl bg-[#2B2A27] text-white text-[0.74rem] shadow-xl space-y-[0.3rem] z-50 fade-in">
+                        <div className="font-bold text-[#E06D3B]">預設測試帳密格式說明</div>
+                        <div>• 系統管理員：<code className="bg-white/15 px-1 rounded">admin</code> / 密碼 <code className="bg-white/15 px-1 rounded">admin123</code></div>
+                        <div>• 評審帳號規則：姓名全拼_名字首字母（如 <code className="bg-white/15 px-1 rounded">huang_lw</code>、<code className="bg-white/15 px-1 rounded">lu_dh</code>、<code className="bg-white/15 px-1 rounded">jian_ly</code>），預設密碼 <code className="bg-white/15 px-1 rounded">1234</code></div>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
             </div>
           </div>
@@ -665,7 +701,7 @@
       }
 
       // =======================================================================
-      // 視圖 B：系統管理員後台（含右上角「系統管理選單 ▾」＋完整維護功能）
+      // 視圖 B：系統管理員儀表板與最右上角「系統管理選單 ▾」
       // =======================================================================
       if (currentUser.role === 'ADMIN') {
         return (
@@ -693,7 +729,7 @@
       }
 
       // =======================================================================
-      // 視圖 C：評審委員評分工作台
+      // 視圖 C：評審雙欄工作台（僅顯示該評審授權組別，無法跨組觀看或評分）
       // =======================================================================
       const permittedGroups = CONTEST_GROUPS.filter(g => currentUser.groupIds.includes(g.id));
       const progressPercent = currentGroupProjects.length === 0
@@ -721,17 +757,17 @@
             </div>
           )}
 
-          {/* 隊伍清單快速切換 Modal 視窗 */}
+          {/* 隊伍清單總覽 Modal（可回頭檢視已評作品與分數並切換） */}
           {showTeamListModal && (
             <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-2xs flex items-center justify-center p-[1rem] fade-in">
               <div className="bg-white rounded-3xl border border-[#E5E2DC] max-w-[46rem] w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
                 <div className="px-[1.5rem] py-[1.1rem] bg-[#FAF9F5] border-b border-[#E5E2DC] flex items-center justify-between gap-[0.75rem]">
                   <div>
                     <h3 className="text-[1.1rem] font-bold text-[#2B2A27]">
-                      {currentGroupMeta.name} — 隊伍清單與給分總覽
+                      {currentGroupMeta.name} — 隊伍清單總覽
                     </h3>
                     <p className="text-[0.78rem] text-[#706E67] mt-[0.15rem]">
-                      點擊任一隊伍列即可立即跳轉檢視作品並微調評分
+                      點擊任一隊伍列即可回頭檢視已評作品、分數與評語並進行微調
                     </p>
                   </div>
                   <button
@@ -743,11 +779,10 @@
                   </button>
                 </div>
 
-                {/* 篩選標籤 */}
                 <div className="px-[1.5rem] py-[0.75rem] border-b border-[#E5E2DC] flex items-center gap-[0.5rem] bg-white">
                   {[
                     ['all', `全部 (${currentGroupProjects.length})`],
-                    ['scored', `已完成 (${scoredCountInGroup})`],
+                    ['scored', `已評分 (${scoredCountInGroup})`],
                     ['unscored', `待評分 (${currentGroupProjects.length - scoredCountInGroup})`]
                   ].map(([k, lbl]) => (
                     <button
@@ -781,6 +816,9 @@
                         <div>
                           <div className="text-[0.8rem] font-bold text-[#706E67]">{p.teamAndSchool}</div>
                           <div className="text-[0.98rem] font-bold text-[#2B2A27] mt-[0.1rem]">{p.title}</div>
+                          {rec?.comment && (
+                            <div className="text-[0.74rem] text-[#706E67] mt-[0.2rem]">💬 {rec.comment}</div>
+                          )}
                         </div>
                         <div className="flex items-center gap-[0.5rem]">
                           {(rec ? rec.flagMissingCC : p.missingCC) && (
@@ -807,7 +845,7 @@
             </div>
           )}
 
-          {/* 第一層：頂部導覽列 */}
+          {/* 頂部導覽列（第一層） */}
           <header className="bg-white border-b border-[#E5E2DC] sticky top-0 z-40">
             <div className="max-w-[92rem] mx-auto px-[1rem] sm:px-[1.5rem] py-[0.75rem] flex flex-wrap items-center justify-between gap-[0.75rem]">
               <div className="flex items-center gap-[0.75rem]">
@@ -838,7 +876,7 @@
                   className="px-[0.9rem] py-[0.5rem] rounded-xl border border-[#E5E2DC] bg-white hover:bg-[#F6F5F0] text-[#2B2A27] text-[0.8rem] font-bold flex items-center gap-[0.4rem] transition cursor-pointer whitespace-nowrap"
                 >
                   <i data-lucide="list-checks" className="w-[1rem] h-[1rem] text-[#E06D3B]"></i>
-                  <span>隊伍清單</span>
+                  <span>隊伍清單總覽</span>
                 </button>
 
                 <button
@@ -852,7 +890,7 @@
               </div>
             </div>
 
-            {/* 第二層：組別權限頁籤 ＋ 完稿進度條 ＋ 上一隊 / 下拉選單 / 下一隊 */}
+            {/* 頂部導覽列（第二層）：僅顯示授權組別頁籤 ＋ 完稿進度條 ＋ 上一隊 / 隊伍下拉 / 下一隊切換器 */}
             <div className="bg-[#FAF9F5] border-t border-[#E5E2DC] px-[1rem] sm:px-[1.5rem] py-[0.65rem]">
               <div className="max-w-[92rem] mx-auto flex flex-wrap items-center justify-between gap-[0.75rem]">
                 <div className="flex flex-wrap items-center gap-[0.5rem]">
@@ -880,7 +918,7 @@
                   <div className="flex items-center gap-[0.65rem] bg-white px-[0.9rem] py-[0.4rem] rounded-xl border border-[#E5E2DC]">
                     <span className="text-[0.8rem] font-bold text-[#706E67] whitespace-nowrap">完稿進度：</span>
                     <span className="text-[0.8rem] font-bold text-[#2B2A27] whitespace-nowrap">
-                      已評分 <strong className="text-[#2E7D32]">{scoredCountInGroup}</strong> / {currentGroupProjects.length} 隊
+                      已評 <strong className="text-[#2E7D32]">{scoredCountInGroup}</strong> / {currentGroupProjects.length} 隊
                     </span>
                     <div className="w-[6rem] h-[0.5rem] bg-[#E5E2DC] rounded-full overflow-hidden">
                       <div
@@ -929,7 +967,7 @@
             </div>
           </header>
 
-          {/* 主內容區：左右雙欄分割 */}
+          {/* 主內容區：評審雙欄工作台 */}
           {!currentProject ? (
             <div className="flex-1 flex items-center justify-center text-[#706E67] text-[0.95rem]">
               此組別尚無作品資料，請通知管理員於後台匯入。
@@ -937,7 +975,7 @@
           ) : (
             <main className="flex-1 max-w-[92rem] w-full mx-auto p-[1rem] sm:p-[1.5rem] grid grid-cols-1 lg:grid-cols-12 gap-[1.5rem] items-start fade-in">
               
-              {/* ==================== 左欄（7/12）：主要作品觀看區 ==================== */}
+              {/* ==================== 左欄（7/12）：作品資訊與內嵌預覽區 ==================== */}
               <section className="lg:col-span-7 space-y-[1.25rem]">
                 <div className="bg-white rounded-2xl border border-[#E5E2DC] p-[1.25rem] sm:p-[1.5rem] shadow-2xs space-y-[1rem]">
                   <div className="flex flex-wrap items-center justify-between gap-[0.5rem]">
@@ -978,6 +1016,7 @@
                     {currentProject.title}
                   </h2>
 
+                  {/* 形式審查提示 */}
                   <div className={`p-[0.9rem] rounded-xl border flex items-start gap-[0.65rem] text-[0.85rem] ${
                     currentProject.missingCC
                       ? 'bg-[#D9534F]/10 border-[#D9534F]/30 text-[#2B2A27]'
@@ -1005,7 +1044,7 @@
                   )}
                 </div>
 
-                {/* 內嵌作品預覽區 */}
+                {/* 內嵌預覽區 */}
                 {isScratchWork ? (
                   <div className="bg-white rounded-2xl border border-[#E5E2DC] overflow-hidden shadow-2xs">
                     <div className="px-[1.25rem] py-[0.75rem] bg-[#FAF9F5] border-b border-[#E5E2DC] flex flex-wrap items-center justify-between gap-[0.5rem]">
@@ -1070,11 +1109,12 @@
                     </div>
                   </div>
                 ) : (
+                  /* APP 影片／下載檢視卡與新分頁開啟按鈕 */
                   <div className="bg-white rounded-2xl border border-[#E5E2DC] overflow-hidden shadow-2xs">
                     <div className="px-[1.25rem] py-[0.75rem] bg-[#FAF9F5] border-b border-[#E5E2DC] flex items-center justify-between">
                       <div className="flex items-center gap-[0.5rem] text-[0.82rem] font-bold text-[#2B2A27]">
                         <i data-lucide="smartphone" className="w-[1rem] h-[1rem] text-[#E06D3B]"></i>
-                        <span>APP 實機操作演示播放器與 APK 安裝資訊</span>
+                        <span>APP 實機演示影片與下載檢視卡</span>
                       </div>
                       <span className="px-[0.65rem] py-[0.15rem] rounded-full bg-[#E06D3B]/15 text-[#E06D3B] text-[0.75rem] font-bold">
                         APP 作品展示
@@ -1086,7 +1126,7 @@
                         <div className="w-[3.5rem] h-[3.5rem] rounded-full bg-[#E06D3B] flex items-center justify-center mb-[0.75rem] shadow-md">
                           <i data-lucide="video" className="w-[1.5rem] h-[1.5rem]"></i>
                         </div>
-                        <div className="text-[0.95rem] font-bold">{currentProject.title} — 實機演示</div>
+                        <div className="text-[0.95rem] font-bold">{currentProject.title} — 操作演示</div>
                         <div className="text-[0.78rem] text-white/75 mt-[0.25rem]">含核心功能流程展示與實際操作畫面</div>
                         <a
                           href={currentProject.platformUrl}
@@ -1094,7 +1134,7 @@
                           rel="noreferrer"
                           className="mt-[1rem] px-[1rem] py-[0.5rem] rounded-xl bg-white text-[#2B2A27] text-[0.8rem] font-bold hover:bg-[#F6F5F0] transition flex items-center gap-[0.35rem]"
                         >
-                          <span>開啟作品展示與演示連結</span>
+                          <span>新分頁開啟作品與演示影片</span>
                           <i data-lucide="external-link" className="w-[0.85rem] h-[0.85rem]"></i>
                         </a>
                       </div>
@@ -1118,7 +1158,7 @@
                             className="w-full py-[0.5rem] px-[0.75rem] rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-[0.8rem] font-bold flex items-center justify-center gap-[0.4rem] transition"
                           >
                             <i data-lucide="download" className="w-[0.9rem] h-[0.9rem]"></i>
-                            <span>開啟 / 下載 APP 展示檔</span>
+                            <span>開啟 / 下載 APP 檔案</span>
                           </a>
                           {currentProject.docUrl && (
                             <a
@@ -1138,7 +1178,7 @@
                 )}
               </section>
 
-              {/* ==================== 右欄（5/12）：評分與評語區 ==================== */}
+              {/* ==================== 右欄（5/12）：動態配分與評語區 ==================== */}
               <section className="lg:col-span-5 bg-white rounded-2xl border border-[#E5E2DC] p-[1.25rem] sm:p-[1.5rem] shadow-2xs space-y-[1.15rem] sticky top-[7rem]">
                 <div className="flex items-center justify-between pb-[1rem] border-b border-[#E5E2DC]">
                   <div>
@@ -1162,7 +1202,7 @@
                   </div>
                 </div>
 
-                {/* 四項動態指標滑桿 */}
+                {/* 四項動態配分滑桿（含 - / + 微調按鈕） */}
                 <div className="space-y-[0.85rem]">
                   {activeRubric.map((item) => {
                     const val = draftScore[item.key];
@@ -1220,7 +1260,7 @@
                   })}
                 </div>
 
-                {/* 創用 CC 扣分核對開關 */}
+                {/* 未放上創用 CC 標示（扣總平均 1 分）核對勾選框 */}
                 <div className={`p-[0.9rem] rounded-2xl border transition ${
                   draftScore.flagMissingCC
                     ? 'bg-[#D9534F]/10 border-[#D9534F]'
@@ -1250,9 +1290,9 @@
                   </label>
                 </div>
 
-                {/* 評審評語與建議輸入框 */}
+                {/* 質性評語輸入框 */}
                 <div className="space-y-[0.5rem]">
-                  <label className="block text-[0.82rem] font-bold text-[#2B2A27]">評審評語與建議（點擊標籤快速帶入）</label>
+                  <label className="block text-[0.82rem] font-bold text-[#2B2A27]">質性評語與建議（點擊標籤快速帶入）</label>
                   <div className="flex flex-wrap gap-[0.35rem]">
                     {QUICK_COMMENTS.map((tag, idx) => (
                       <button
@@ -1290,14 +1330,14 @@
     }
 
     // =========================================================================
-    // 3. 系統管理員後台視圖元件（含右上角「系統管理選單 ▾」＋完整維護功能）
+    // 3. 管理員儀表板與最右上角「系統管理選單 ▾」元件
     // =========================================================================
     function AdminDashboardView({
       currentUser, onLogout, accounts, setAccounts, projects, setProjects,
       scores, setScores, adminTab, setAdminTab, adminGroupFilter, setAdminGroupFilter,
       FontSizeSwitcher, triggerToast, triggerPopupModal
     }) {
-      // 【需求 3】右上角「系統管理選單 ▾」下拉開啟狀態
+      // 最右上角「系統管理選單 ▾」下拉開啟狀態
       const [showAdminMenuDropdown, setShowAdminMenuDropdown] = useState(false);
       const adminMenuRef = useRef(null);
 
@@ -1312,13 +1352,13 @@
       }, []);
 
       const ADMIN_MENU_ITEMS = [
-        { key: 'summary', shortLabel: '1. 視覺化成績總表與評語匯出', menuLabel: '📊 視覺化成績總表與評語匯出', desc: '双評平均核算、分差警示與完整評語 CSV 匯出' },
-        { key: 'projects', shortLabel: '2. 參賽作品管理與匯入', menuLabel: '📁 參賽作品管理與匯入', desc: 'CSV 批次匯入去年作品、單筆增刪與創用 CC 審查' },
-        { key: 'accounts', shortLabel: '3. 評審帳號與權限維護', menuLabel: '👥 評審帳號與權限維護', desc: '新增評審防重複檢查、編輯組別權限與刪除帳號' },
-        { key: 'maintenance', shortLabel: '4. 系統維護與資料備份', menuLabel: '⚙️ 系統維護與資料備份', desc: '匯出完整系統 JSON 備份、還原備份或重置範例資料' }
+        { key: 'summary', shortLabel: '1. 視覺化成績總表與評語匯出', menuLabel: '📊 視覺化成績總表與評語匯出', desc: '雙評平均核算、分差警示與完整評語 CSV 匯出' },
+        { key: 'accounts', shortLabel: '2. 評審帳號與權限維護', menuLabel: '👥 評審帳號與權限維護', desc: '新增評審防重複檢查、編輯組別權限與刪除帳號' },
+        { key: 'projects', shortLabel: '3. 參賽作品管理與匯入', menuLabel: '📁 參賽作品管理與匯入', desc: 'CSV 批次匯入去年作品、單筆增刪與創用 CC 扣分開關' },
+        { key: 'maintenance', shortLabel: '4. 系統維護與資料備份', menuLabel: '⚙️ 系統維護與資料備份', desc: '全站資料 JSON 備份下載、匯入還原與恢復初始範例' }
       ];
 
-      // 分頁 3（accounts）：新增 / 編輯評審委員表單狀態
+      // 分頁 2（accounts）：新增 / 編輯評審委員表單狀態
       const [editingAccountId, setEditingAccountId] = useState(null);
       const [judgeFormName, setJudgeFormName] = useState('');
       const [judgeFormUser, setJudgeFormUser] = useState('');
@@ -1328,7 +1368,7 @@
       // 刪除評審前確認視窗狀態
       const [confirmDeleteJudge, setConfirmDeleteJudge] = useState(null);
 
-      // 分頁 2（projects）：單筆新增 / 編輯作品表單狀態
+      // 分頁 3（projects）：單筆新增 / 編輯作品表單狀態
       const [editingProjectId, setEditingProjectId] = useState(null);
       const [newProjGroup, setNewProjGroup] = useState('JR-SC-LIFE');
       const [newProjTeamAndSchool, setNewProjTeamAndSchool] = useState('');
@@ -1340,7 +1380,7 @@
       // 刪除作品前確認視窗狀態
       const [confirmDeleteProject, setConfirmDeleteProject] = useState(null);
 
-      // 分頁 2（projects）：CSV 批次匯入設定
+      // 分頁 3（projects）：CSV 批次匯入設定
       const [overwriteExistingOnImport, setOverwriteExistingOnImport] = useState(true);
 
       // 分頁 4（maintenance）：重置系統資料確認狀態
@@ -1368,7 +1408,7 @@
         setJudgeFormGroups([...acc.groupIds]);
       };
 
-      // 新增或儲存編輯評審委員（含重複帳號防呆檢查 + 彈出視窗提醒）
+      // 新增或儲存編輯評審委員（含重複帳號防呆檢查 + 中央彈出視窗提醒）
       const handleSaveJudgeForm = (e) => {
         e.preventDefault();
         const trimmedName = judgeFormName.trim();
@@ -1415,7 +1455,7 @@
           triggerPopupModal({
             type: 'success',
             title: '已修改完成',
-            message: `已成功更新評審委員「${trimmedName}」（帳號：${trimmedUser}）的資料與組別權限！`
+            message: `已成功修改評審委員「${trimmedName}」（帳號：${trimmedUser}）的資料與組別權限！`
           });
         } else {
           const created = {
@@ -1437,7 +1477,7 @@
         }
       };
 
-      // 確認刪除評審委員並跳出「已刪除完成」彈出提醒視窗
+      // 確認刪除評審委員並觸發「已刪除完成」中央彈出提醒視窗
       const executeDeleteJudge = (acc) => {
         setAccounts(prev => prev.filter(a => a.id !== acc.id));
         if (editingAccountId === acc.id) resetJudgeForm();
@@ -1449,7 +1489,6 @@
         });
       };
 
-      // 重置作品表單
       const resetProjectForm = () => {
         setEditingProjectId(null);
         setNewProjGroup('JR-SC-LIFE');
@@ -1470,7 +1509,6 @@
         setNewProjMissingCC(Boolean(proj.missingCC));
       };
 
-      // 單筆新增或更新作品（含彈出視窗提醒）
       const handleSaveProjectForm = (e) => {
         e.preventDefault();
         const trimmedTeam = newProjTeamAndSchool.trim();
@@ -1538,7 +1576,6 @@
         });
       };
 
-      // 下載標準 CSV 匯入範本
       const handleDownloadCsvTemplate = () => {
         const templateRows = [
           ['組別名稱', '隊伍編號與學校', '繳交作品名稱', '作品類型(SCRATCH或APP)', '作品網址'],
@@ -1561,7 +1598,6 @@
         });
       };
 
-      // 解析上傳的 CSV 並批次匯入作品
       const handleCsvFileUpload = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -1650,7 +1686,7 @@
         }));
       };
 
-      // 【需求 6】成績總表運算（含兩位評審分數與完整質性評語）
+      // 成績總表運算（含雙評審平均、創用 CC 扣 1.0 分與完整質性評語）
       const summaryRows = useMemo(() => {
         return projects
           .filter(p => adminGroupFilter === 'ALL' || p.groupId === adminGroupFilter)
@@ -1692,63 +1728,60 @@
           });
       }, [projects, accounts, scores, adminGroupFilter]);
 
-      // 【需求 6】下載完整成績與評語總表 (CSV)
+      // 匯出成績與評語總表 (CSV)（嚴格符合規格 6 欄位）
       const exportFullScoresAndCommentsCsv = () => {
         const headers = [
-          '競賽組別',
-          '隊伍／學校',
+          '組別',
+          '隊伍學校',
           '繳交作品',
-          '評審A姓名',
-          '評審A分數',
-          '評審A評語',
-          '評審B姓名',
-          '評審B分數',
-          '評審B評語',
-          '原始雙評平均',
-          '計分狀態',
+          '評審A姓名與分數',
+          '評審B姓名與分數',
+          '原始平均',
           '創用CC扣分',
-          '最終核定總平均分',
-          '分差狀態'
+          '最終核定總平均',
+          '評審A評語',
+          '評審B評語'
         ];
         const rows = [headers];
         summaryRows.forEach(r => {
           const jA = r.judgeScores[0];
           const jB = r.judgeScores[1];
+          const jAStr = jA
+            ? `${jA.judgeName}：${jA.scoreObj ? `${jA.scoreObj.total} 分` : '尚未評分'}`
+            : '尚未評分';
+          const jBStr = jB
+            ? `${jB.judgeName}：${jB.scoreObj ? `${jB.scoreObj.total} 分` : '尚未評分'}`
+            : '尚未評分';
           rows.push([
             r.group.name,
             r.project.teamAndSchool,
             r.project.title,
-            jA ? jA.judgeName : '未指派',
-            jA?.scoreObj ? `${jA.scoreObj.total}` : '尚未評分',
-            jA?.scoreObj?.comment || '（無評語）',
-            jB ? jB.judgeName : '未指派',
-            jB?.scoreObj ? `${jB.scoreObj.total}` : '尚未評分',
-            jB?.scoreObj?.comment || '（無評語）',
+            jAStr,
+            jBStr,
             r.rawAvg ?? '尚無',
-            r.rawAvg ? (r.isSingleScoreOnly ? '單評暫計' : '雙評完成') : '尚未評分',
             r.ccDeduction > 0 ? '-1.0' : '0',
             r.finalAvg ?? '尚無',
-            r.hasSpreadAlert ? `差 ${r.spread} 分 (需複核)` : '正常'
+            jA?.scoreObj?.comment || '（無評語）',
+            jB?.scoreObj?.comment || '（無評語）'
           ]);
         });
         const csvStr = '\uFEFF' + rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = '115學年度宜蘭縣資訊科技競賽_完整成績與評語總表.csv';
+        link.download = '115學年度宜蘭縣資訊科技競賽_成績與評語總表.csv';
         link.click();
         triggerPopupModal({
           type: 'success',
-          title: '完整成績與評語總表匯出完成',
-          message: '已成功下載 CSV 報表，內含所有隊伍之雙評審分數、完整質性評語、創用 CC 扣分與最終核定總平均分！'
+          title: '成績與評語總表匯出完成',
+          message: '已成功下載 CSV 報表，內含組別、隊伍學校、繳交作品、雙評審姓名與分數、原始平均、創用 CC 扣分、最終核定總平均及雙方評語！'
         });
       };
 
-      // 【需求 3】系統維護與資料備份功能
       const handleExportSystemJsonBackup = () => {
         const backupPayload = {
           exportedAt: new Date().toISOString(),
-          version: 'V5',
+          version: 'V6_OFFICIAL',
           accounts,
           projects,
           scores
@@ -1760,7 +1793,7 @@
         link.click();
         triggerPopupModal({
           type: 'success',
-          title: '系統備份匯出完成',
+          title: '系統備份下載完成',
           message: '已將所有評審帳號、參賽作品與目前給分評語紀錄完整匯出為 JSON 備份檔。'
         });
       };
@@ -1803,8 +1836,8 @@
         setConfirmResetSystem(false);
         triggerPopupModal({
           type: 'success',
-          title: '系統資料已重置完成',
-          message: '已將評審帳號、參賽作品與評分紀錄恢復為系統預設初始狀態。'
+          title: '已恢復初始範例資料',
+          message: '已將評審帳號、參賽作品與評分紀錄恢復為 115 學年度預設初始狀態。'
         });
       };
 
@@ -1825,7 +1858,7 @@
 
       return (
         <div className="min-h-screen flex flex-col fade-in">
-          {/* 刪除評審前確認 Modal */}
+          {/* 刪除評審前確認視窗 */}
           {confirmDeleteJudge && (
             <div className="fixed inset-0 z-[65] bg-black/45 backdrop-blur-2xs flex items-center justify-center p-[1rem] fade-in">
               <div className="bg-white rounded-3xl border border-[#E5E2DC] max-w-[27rem] w-full p-[1.75rem] space-y-[1rem] shadow-2xl">
@@ -1856,7 +1889,7 @@
             </div>
           )}
 
-          {/* 刪除作品前確認 Modal */}
+          {/* 刪除作品前確認視窗 */}
           {confirmDeleteProject && (
             <div className="fixed inset-0 z-[65] bg-black/45 backdrop-blur-2xs flex items-center justify-center p-[1rem] fade-in">
               <div className="bg-white rounded-3xl border border-[#E5E2DC] max-w-[27rem] w-full p-[1.75rem] space-y-[1rem] shadow-2xl">
@@ -1887,16 +1920,16 @@
             </div>
           )}
 
-          {/* 重置系統資料確認 Modal */}
+          {/* 重置系統資料確認視窗 */}
           {confirmResetSystem && (
             <div className="fixed inset-0 z-[65] bg-black/45 backdrop-blur-2xs flex items-center justify-center p-[1rem] fade-in">
               <div className="bg-white rounded-3xl border border-[#E5E2DC] max-w-[27rem] w-full p-[1.75rem] space-y-[1rem] shadow-2xl">
                 <div className="flex items-center gap-[0.6rem] text-[#D9534F] font-bold text-[1.1rem]">
                   <i data-lucide="rotate-ccw" className="w-[1.35rem] h-[1.35rem]"></i>
-                  <span>確認重置系統資料？</span>
+                  <span>確認恢復初始範例資料？</span>
                 </div>
                 <p className="text-[0.88rem] text-[#2B2A27] leading-relaxed">
-                  此操作會將所有帳號、匯入的作品以及評審給分紀錄還原為系統預設狀態。建議先執行 JSON 備份再進行重置。
+                  此操作會將所有帳號、匯入的作品以及評審給分紀錄還原為系統初始範例狀態。建議先執行 JSON 備份再進行重置。
                 </p>
                 <div className="flex justify-end gap-[0.5rem] pt-[0.5rem]">
                   <button
@@ -1911,14 +1944,14 @@
                     onClick={handleResetSystemToDefault}
                     className="px-[1.1rem] py-[0.55rem] rounded-xl bg-[#D9534F] hover:bg-red-700 text-white text-[0.85rem] font-bold cursor-pointer"
                   >
-                    確認重置
+                    確認恢復
                   </button>
                 </div>
               </div>
             </div>
           )}
 
-          {/* 頂部導覽與右上角「系統管理選單 ▾」 */}
+          {/* 頂部導覽列（最右上角：字體切換 + 系統管理選單 ▾ + 登出） */}
           <header className="bg-[#FAF9F5] border-b border-[#E5E2DC] pt-[1rem] sticky top-0 z-40">
             <div className="max-w-[94rem] mx-auto px-[1rem] sm:px-[1.5rem] flex flex-wrap items-center justify-between gap-[0.75rem] pb-[1rem]">
               <div className="flex items-center gap-[0.75rem]">
@@ -1936,25 +1969,25 @@
                 </div>
               </div>
 
-              {/* 右上角控制區：字體大小 + 系統管理選單 ▾ + 登出 */}
+              {/* 最右上角控制區 */}
               <div className="flex flex-wrap items-center gap-[0.6rem]">
                 <FontSizeSwitcher />
 
-                {/* 右上角「系統管理選單 ▾」下拉選單 */}
+                {/* 醒目的「系統管理選單 ▾」下拉按鈕 */}
                 <div className="relative" ref={adminMenuRef}>
                   <button
                     type="button"
                     onClick={() => setShowAdminMenuDropdown(prev => !prev)}
-                    className="px-[1rem] py-[0.5rem] rounded-xl bg-[#2B2A27] hover:bg-black text-white text-[0.82rem] font-bold flex items-center gap-[0.45rem] cursor-pointer whitespace-nowrap shadow-2xs transition"
+                    className="px-[1rem] py-[0.5rem] rounded-xl bg-[#E06D3B] hover:bg-[#c95b2c] text-white text-[0.82rem] font-bold flex items-center gap-[0.45rem] cursor-pointer whitespace-nowrap shadow-xs transition"
                   >
-                    <i data-lucide="layout-grid" className="w-[0.95rem] h-[0.95rem] text-[#E06D3B]"></i>
+                    <i data-lucide="layout-grid" className="w-[0.95rem] h-[0.95rem]"></i>
                     <span>系統管理選單 ▾</span>
                   </button>
 
                   {showAdminMenuDropdown && (
-                    <div className="absolute right-0 mt-[0.5rem] w-[21rem] bg-white rounded-2xl border border-[#E5E2DC] shadow-2xl py-[0.5rem] z-50 fade-in">
+                    <div className="absolute right-0 mt-[0.5rem] w-[22rem] bg-white rounded-2xl border border-[#E5E2DC] shadow-2xl py-[0.5rem] z-50 fade-in">
                       <div className="px-[1rem] py-[0.45rem] border-b border-[#E5E2DC] text-[0.72rem] font-bold text-[#706E67]">
-                        後台維護功能快速切換
+                        管理模組切換
                       </div>
                       {ADMIN_MENU_ITEMS.map(item => {
                         const active = adminTab === item.key;
@@ -1966,7 +1999,7 @@
                               setAdminTab(item.key);
                               setShowAdminMenuDropdown(false);
                             }}
-                            className={`w-full text-left px-[1rem] py-[0.7rem] transition cursor-pointer flex items-start justify-between gap-[0.5rem] ${
+                            className={`w-full text-left px-[1rem] py-[0.65rem] transition cursor-pointer flex items-start justify-between gap-[0.5rem] ${
                               active ? 'bg-[#E06D3B]/10' : 'hover:bg-[#FAF9F5]'
                             }`}
                           >
@@ -1974,7 +2007,7 @@
                               <div className={`text-[0.85rem] font-bold ${active ? 'text-[#E06D3B]' : 'text-[#2B2A27]'}`}>
                                 {item.menuLabel}
                               </div>
-                              <div className="text-[0.72rem] text-[#706E67] mt-[0.15rem]">
+                              <div className="text-[0.72rem] text-[#706E67] mt-[0.1rem]">
                                 {item.desc}
                               </div>
                             </div>
@@ -1986,6 +2019,32 @@
                           </button>
                         );
                       })}
+
+                      <div className="px-[1rem] py-[0.45rem] mt-[0.25rem] border-t border-b border-[#E5E2DC] text-[0.72rem] font-bold text-[#706E67]">
+                        資料匯出快捷項
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAdminMenuDropdown(false);
+                          exportFullScoresAndCommentsCsv();
+                        }}
+                        className="w-full text-left px-[1rem] py-[0.65rem] hover:bg-[#FAF9F5] transition cursor-pointer flex items-center gap-[0.5rem] text-[0.84rem] font-bold text-[#2E7D32]"
+                      >
+                        <i data-lucide="file-spreadsheet" className="w-[1rem] h-[1rem]"></i>
+                        <span>立即匯出成績與評語總表 (CSV)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAdminMenuDropdown(false);
+                          handleExportSystemJsonBackup();
+                        }}
+                        className="w-full text-left px-[1rem] py-[0.65rem] hover:bg-[#FAF9F5] transition cursor-pointer flex items-center gap-[0.5rem] text-[0.84rem] font-bold text-[#2B2A27]"
+                      >
+                        <i data-lucide="download-cloud" className="w-[1rem] h-[1rem] text-[#E06D3B]"></i>
+                        <span>下載全站資料 JSON 備份</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -2001,7 +2060,7 @@
               </div>
             </div>
 
-            {/* Folder 資料夾凸起造型頁籤列 */}
+            {/* Folder 資料夾凸起造型分頁切換 */}
             <div className="max-w-[94rem] mx-auto px-[1rem] sm:px-[1.5rem] flex flex-wrap items-end gap-[0.4rem] relative top-[1px]">
               {ADMIN_MENU_ITEMS.map(item => {
                 const isActive = adminTab === item.key;
@@ -2052,7 +2111,7 @@
                     </div>
                   </div>
 
-                  {/* 視覺化進度卡片總覽 */}
+                  {/* 7 組雙評審進度條、篩選器與「匯出成績與評語總表 (CSV)」按鈕 */}
                   <div className="bg-[#FAF9F5] rounded-2xl border border-[#E5E2DC] p-[1.25rem] space-y-[1rem]">
                     <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
                       <h2 className="text-[1rem] font-bold text-[#2B2A27]">各組別雙評審完成率視覺化總覽（點擊卡片可篩選下方總表）</h2>
@@ -2073,7 +2132,7 @@
                           className="px-[1.1rem] py-[0.5rem] rounded-xl bg-[#2E7D32] hover:bg-[#256628] text-white text-[0.82rem] font-bold flex items-center gap-[0.4rem] cursor-pointer whitespace-nowrap shadow-2xs"
                         >
                           <i data-lucide="file-down" className="w-[0.95rem] h-[0.95rem]"></i>
-                          <span>下載完整成績與評語總表 (CSV)</span>
+                          <span>匯出成績與評語總表 (CSV)</span>
                         </button>
                       </div>
                     </div>
@@ -2118,7 +2177,7 @@
                     </div>
                   </div>
 
-                  {/* 成績總表（第3欄為「繳交作品」、評審A/B分數同一列不換行） */}
+                  {/* 成績總表（第3欄標題為「繳交作品」、評審 A/B 分數強制 whitespace-nowrap 同一列不換行） */}
                   <div className="overflow-x-auto border border-[#E5E2DC] rounded-2xl">
                     <table className="w-full text-left border-collapse text-[0.88rem]">
                       <thead>
@@ -2155,7 +2214,7 @@
                                 )}
                               </td>
 
-                              {/* 評審 A 分數（同一列不換行） */}
+                              {/* 評審 A 分數（強制 whitespace-nowrap 同一列不換行） */}
                               <td className="py-[0.85rem] px-[1rem] text-[0.78rem] whitespace-nowrap">
                                 {jA ? (
                                   jA.scoreObj ? (
@@ -2172,7 +2231,7 @@
                                 )}
                               </td>
 
-                              {/* 評審 B 分數（同一列不換行） */}
+                              {/* 評審 B 分數（強制 whitespace-nowrap 同一列不換行） */}
                               <td className="py-[0.85rem] px-[1rem] text-[0.78rem] whitespace-nowrap">
                                 {jB ? (
                                   jB.scoreObj ? (
@@ -2260,20 +2319,177 @@
                 </div>
               )}
 
-              {/* ==================== 分頁 2：參賽作品管理與匯入 ==================== */}
+              {/* ==================== 分頁 2：評審帳號與權限維護 ==================== */}
+              {adminTab === 'accounts' && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-[1.5rem] fade-in">
+                  {/* 左側：新增 / 編輯評審委員表單 */}
+                  <form
+                    onSubmit={handleSaveJudgeForm}
+                    className={`lg:col-span-5 rounded-2xl border p-[1.5rem] space-y-[1rem] h-fit transition ${
+                      editingAccountId
+                        ? 'bg-[#E06D3B]/5 border-[#E06D3B]'
+                        : 'bg-[#FAF9F5] border-[#E5E2DC]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-[1rem] font-bold text-[#2B2A27]">
+                        {editingAccountId ? '✏️ 編輯評審委員帳號與權限' : '➕ 新增評審委員帳號與分流權限'}
+                      </h2>
+                      {editingAccountId && (
+                        <span className="px-[0.6rem] py-[0.15rem] rounded-full bg-[#E06D3B] text-white text-[0.72rem] font-bold">
+                          編輯模式中
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-[0.75rem]">
+                      <div>
+                        <label className="block text-[0.78rem] font-bold text-[#706E67] mb-[0.25rem]">評審姓名 *</label>
+                        <input
+                          type="text"
+                          required
+                          value={judgeFormName}
+                          onChange={(e) => setJudgeFormName(e.target.value)}
+                          placeholder="例如：林大明"
+                          className="w-full rounded-xl border border-[#E5E2DC] bg-white px-[0.75rem] py-[0.5rem] text-[0.88rem]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[0.78rem] font-bold text-[#706E67] mb-[0.25rem]">登入帳號（不可重複）*</label>
+                        <input
+                          type="text"
+                          required
+                          value={judgeFormUser}
+                          onChange={(e) => setJudgeFormUser(e.target.value)}
+                          placeholder="例如：lin_dm"
+                          className="w-full rounded-xl border border-[#E5E2DC] bg-white px-[0.75rem] py-[0.5rem] text-[0.88rem]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[0.78rem] font-bold text-[#706E67] mb-[0.25rem]">登入密碼 *</label>
+                      <input
+                        type="text"
+                        required
+                        value={judgeFormPass}
+                        onChange={(e) => setJudgeFormPass(e.target.value)}
+                        className="w-full rounded-xl border border-[#E5E2DC] bg-white px-[0.75rem] py-[0.5rem] text-[0.88rem]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[0.78rem] font-bold text-[#706E67] mb-[0.35rem]">勾選授權評分組別（7 個組別多選）*</label>
+                      <div className="space-y-[0.5rem] max-h-[15rem] overflow-y-auto p-[0.75rem] rounded-xl bg-white border border-[#E5E2DC]">
+                        {CONTEST_GROUPS.map(g => (
+                          <label key={g.id} className="flex items-center gap-[0.5rem] text-[0.82rem] font-medium text-[#2B2A27] cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={judgeFormGroups.includes(g.id)}
+                              onChange={() => toggleGroupCheckbox(g.id)}
+                              className="rounded accent-[#E06D3B]"
+                            />
+                            <span>{g.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex gap-[0.5rem] pt-[0.25rem]">
+                      <button
+                        type="submit"
+                        className="flex-1 py-[0.65rem] rounded-xl bg-[#E06D3B] hover:bg-[#c95b2c] text-white text-[0.85rem] font-bold cursor-pointer"
+                      >
+                        {editingAccountId ? '儲存修改' : '建立評審帳號並生效'}
+                      </button>
+                      {editingAccountId && (
+                        <button
+                          type="button"
+                          onClick={resetJudgeForm}
+                          className="px-[1rem] py-[0.65rem] rounded-xl bg-white border border-[#E5E2DC] hover:bg-[#F6F5F0] text-[0.85rem] font-bold text-[#2B2A27] cursor-pointer"
+                        >
+                          取消編輯
+                        </button>
+                      )}
+                    </div>
+                  </form>
+
+                  {/* 右側：所有評審清冊（明確配備「編輯」與「刪除」按鈕） */}
+                  <div className="lg:col-span-7 bg-[#FAF9F5] rounded-2xl border border-[#E5E2DC] overflow-hidden">
+                    <div className="px-[1.25rem] py-[1rem] border-b border-[#E5E2DC] flex items-center justify-between">
+                      <span className="font-bold text-[0.95rem] text-[#2B2A27]">
+                        全縣資訊科技組評審委員權限清冊（共 {accounts.filter(a => a.role === 'JUDGE').length} 位）
+                      </span>
+                      <span className="text-[0.75rem] text-[#706E67]">支援即時編輯權限或刪除帳號</span>
+                    </div>
+                    <div className="divide-y divide-[#E5E2DC] bg-white max-h-[38rem] overflow-y-auto">
+                      {accounts.filter(a => a.role === 'JUDGE').map(acc => {
+                        const isBeingEdited = editingAccountId === acc.id;
+                        return (
+                          <div
+                            key={acc.id}
+                            className={`p-[1rem] flex flex-wrap items-center justify-between gap-[0.75rem] transition ${
+                              isBeingEdited ? 'bg-[#E06D3B]/10' : 'hover:bg-[#FAF9F5]'
+                            }`}
+                          >
+                            <div className="space-y-[0.35rem]">
+                              <div className="text-[0.95rem] font-bold text-[#2B2A27]">
+                                {acc.name}{' '}
+                                <span className="text-[0.78rem] font-mono font-normal text-[#706E67]">
+                                  （帳號：{acc.username} / 密碼：{acc.password}）
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap gap-[0.4rem]">
+                                {acc.groupIds.map(gid => {
+                                  const grp = CONTEST_GROUPS.find(g => g.id === gid);
+                                  return (
+                                    <span key={gid} className="px-[0.65rem] py-[0.15rem] rounded-full bg-[#F6F5F0] border border-[#E5E2DC] text-[0.75rem] font-bold text-[#2B2A27]">
+                                      {grp?.name}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-[0.45rem] shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleStartEditJudge(acc)}
+                                className="px-[0.8rem] py-[0.45rem] rounded-xl bg-[#F6F5F0] hover:bg-[#E06D3B] hover:text-white border border-[#E5E2DC] text-[0.78rem] font-bold text-[#2B2A27] flex items-center gap-[0.3rem] transition cursor-pointer whitespace-nowrap"
+                              >
+                                <i data-lucide="pencil" className="w-[0.85rem] h-[0.85rem]"></i>
+                                <span>編輯</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteJudge(acc)}
+                                className="px-[0.8rem] py-[0.45rem] rounded-xl bg-white hover:bg-[#D9534F] hover:text-white border border-[#E5E2DC] text-[0.78rem] font-bold text-[#D9534F] flex items-center gap-[0.3rem] transition cursor-pointer whitespace-nowrap"
+                              >
+                                <i data-lucide="trash-2" className="w-[0.85rem] h-[0.85rem]"></i>
+                                <span>刪除</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ==================== 分頁 3：參賽作品管理與匯入 ==================== */}
               {adminTab === 'projects' && (
                 <div className="space-y-[1.5rem] fade-in">
-                  {/* 上方：CSV 批次匯入去年作品專區 */}
                   <div className="bg-[#FAF9F5] rounded-2xl border border-[#E5E2DC] p-[1.25rem] sm:p-[1.5rem] flex flex-wrap items-center justify-between gap-[1rem]">
                     <div className="space-y-[0.35rem] max-w-[44rem]">
                       <div className="flex items-center gap-[0.5rem]">
                         <span className="px-[0.65rem] py-[0.15rem] rounded-full bg-[#2E7D32]/15 text-[#2E7D32] text-[0.75rem] font-bold">
                           去年作品實測與匯入
                         </span>
-                        <h2 className="text-[1.05rem] font-bold text-[#2B2A27]">CSV 批次匯入作品（支援一鍵載入去年參賽作品）</h2>
+                        <h2 className="text-[1.05rem] font-bold text-[#2B2A27]">CSV 批次匯入作品（支援覆蓋或追加）</h2>
                       </div>
                       <p className="text-[0.82rem] text-[#706E67] leading-relaxed">
-                        步驟：① 點擊右側「下載標準 CSV 匯入範本」→ ② 用 Excel 填入組別、隊伍校名、繳交作品名稱、類型（SCRATCH 或 APP）與網址（存為 CSV UTF-8）→ ③ 點擊「上傳 CSV 批次匯入作品」即可立即載入！
+                        步驟：① 點擊右側「下載標準 CSV 匯入範本」→ ② 用 Excel 填入組別、隊伍校名、繳交作品名稱、類型（SCRATCH 或 APP）與網址（存為 CSV UTF-8）→ ③ 點擊「選擇 CSV 批次匯入」即可立即載入！
                       </p>
                       <label className="inline-flex items-center gap-[0.45rem] text-[0.8rem] font-bold text-[#2B2A27] pt-[0.25rem] cursor-pointer">
                         <input
@@ -2282,7 +2498,7 @@
                           onChange={(e) => setOverwriteExistingOnImport(e.target.checked)}
                           className="rounded accent-[#E06D3B]"
                         />
-                        <span>匯入時覆蓋清空目前測試範例（取消勾選則附加至現有清單）</span>
+                        <span>匯入時覆蓋清空目前測試範例（取消勾選則追加至現有清單）</span>
                       </label>
                     </div>
 
@@ -2298,7 +2514,7 @@
 
                       <label className="px-[1.1rem] py-[0.65rem] rounded-xl bg-[#E06D3B] hover:bg-[#c95b2c] text-white text-[0.82rem] font-bold flex items-center gap-[0.4rem] cursor-pointer whitespace-nowrap shadow-2xs">
                         <i data-lucide="upload" className="w-[1rem] h-[1rem]"></i>
-                        <span>上傳 CSV 批次匯入作品</span>
+                        <span>選擇 CSV 批次匯入</span>
                         <input
                           type="file"
                           accept=".csv"
@@ -2309,7 +2525,6 @@
                     </div>
                   </div>
 
-                  {/* 下方：左側單筆新增/編輯作品 + 右側已匯入作品與創用 CC 形式審查列表 */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-[1.5rem]">
                     <form
                       onSubmit={handleSaveProjectForm}
@@ -2476,183 +2691,23 @@
                 </div>
               )}
 
-              {/* ==================== 分頁 3：評審帳號與權限維護（新增防重複 + 編輯 + 刪除 + 彈窗提醒） ==================== */}
-              {adminTab === 'accounts' && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-[1.5rem] fade-in">
-                  {/* 左側：新增 / 編輯評審委員帳號與分流權限表單 */}
-                  <form
-                    onSubmit={handleSaveJudgeForm}
-                    className={`lg:col-span-5 rounded-2xl border p-[1.5rem] space-y-[1rem] h-fit transition ${
-                      editingAccountId
-                        ? 'bg-[#E06D3B]/5 border-[#E06D3B]'
-                        : 'bg-[#FAF9F5] border-[#E5E2DC]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-[1rem] font-bold text-[#2B2A27]">
-                        {editingAccountId ? '✏️ 編輯評審委員帳號與權限' : '➕ 新增評審委員帳號與分流權限'}
-                      </h2>
-                      {editingAccountId && (
-                        <span className="px-[0.6rem] py-[0.15rem] rounded-full bg-[#E06D3B] text-white text-[0.72rem] font-bold">
-                          編輯模式中
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-[0.75rem]">
-                      <div>
-                        <label className="block text-[0.78rem] font-bold text-[#706E67] mb-[0.25rem]">評審姓名 *</label>
-                        <input
-                          type="text"
-                          required
-                          value={judgeFormName}
-                          onChange={(e) => setJudgeFormName(e.target.value)}
-                          placeholder="例如：林大明"
-                          className="w-full rounded-xl border border-[#E5E2DC] bg-white px-[0.75rem] py-[0.5rem] text-[0.88rem]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[0.78rem] font-bold text-[#706E67] mb-[0.25rem]">登入帳號（不可重複）*</label>
-                        <input
-                          type="text"
-                          required
-                          value={judgeFormUser}
-                          onChange={(e) => setJudgeFormUser(e.target.value)}
-                          placeholder="例如：lin_dm"
-                          className="w-full rounded-xl border border-[#E5E2DC] bg-white px-[0.75rem] py-[0.5rem] text-[0.88rem]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[0.78rem] font-bold text-[#706E67] mb-[0.25rem]">登入密碼 *</label>
-                      <input
-                        type="text"
-                        required
-                        value={judgeFormPass}
-                        onChange={(e) => setJudgeFormPass(e.target.value)}
-                        className="w-full rounded-xl border border-[#E5E2DC] bg-white px-[0.75rem] py-[0.5rem] text-[0.88rem]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[0.78rem] font-bold text-[#706E67] mb-[0.35rem]">勾選授權評分組別（7 個組別多選）*</label>
-                      <div className="space-y-[0.5rem] max-h-[15rem] overflow-y-auto p-[0.75rem] rounded-xl bg-white border border-[#E5E2DC]">
-                        {CONTEST_GROUPS.map(g => (
-                          <label key={g.id} className="flex items-center gap-[0.5rem] text-[0.82rem] font-medium text-[#2B2A27] cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={judgeFormGroups.includes(g.id)}
-                              onChange={() => toggleGroupCheckbox(g.id)}
-                              className="rounded accent-[#E06D3B]"
-                            />
-                            <span>{g.name}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex gap-[0.5rem] pt-[0.25rem]">
-                      <button
-                        type="submit"
-                        className="flex-1 py-[0.65rem] rounded-xl bg-[#E06D3B] hover:bg-[#c95b2c] text-white text-[0.85rem] font-bold cursor-pointer"
-                      >
-                        {editingAccountId ? '儲存修改' : '建立評審帳號並生效'}
-                      </button>
-                      {editingAccountId && (
-                        <button
-                          type="button"
-                          onClick={resetJudgeForm}
-                          className="px-[1rem] py-[0.65rem] rounded-xl bg-white border border-[#E5E2DC] hover:bg-[#F6F5F0] text-[0.85rem] font-bold text-[#2B2A27] cursor-pointer"
-                        >
-                          取消編輯
-                        </button>
-                      )}
-                    </div>
-                  </form>
-
-                  {/* 右側：全縣資訊科技組評審委員權限清冊（明確提供「編輯」與「刪除」按鈕） */}
-                  <div className="lg:col-span-7 bg-[#FAF9F5] rounded-2xl border border-[#E5E2DC] overflow-hidden">
-                    <div className="px-[1.25rem] py-[1rem] border-b border-[#E5E2DC] flex items-center justify-between">
-                      <span className="font-bold text-[0.95rem] text-[#2B2A27]">
-                        全縣資訊科技組評審委員權限清冊（共 {accounts.filter(a => a.role === 'JUDGE').length} 位）
-                      </span>
-                      <span className="text-[0.75rem] text-[#706E67]">支援即時編輯權限或刪除帳號</span>
-                    </div>
-                    <div className="divide-y divide-[#E5E2DC] bg-white max-h-[38rem] overflow-y-auto">
-                      {accounts.filter(a => a.role === 'JUDGE').map(acc => {
-                        const isBeingEdited = editingAccountId === acc.id;
-                        return (
-                          <div
-                            key={acc.id}
-                            className={`p-[1rem] flex flex-wrap items-center justify-between gap-[0.75rem] transition ${
-                              isBeingEdited ? 'bg-[#E06D3B]/10' : 'hover:bg-[#FAF9F5]'
-                            }`}
-                          >
-                            <div className="space-y-[0.35rem]">
-                              <div className="text-[0.95rem] font-bold text-[#2B2A27]">
-                                {acc.name}{' '}
-                                <span className="text-[0.78rem] font-mono font-normal text-[#706E67]">
-                                  （帳號：{acc.username} / 密碼：{acc.password}）
-                                </span>
-                              </div>
-                              <div className="flex flex-wrap gap-[0.4rem]">
-                                {acc.groupIds.map(gid => {
-                                  const grp = CONTEST_GROUPS.find(g => g.id === gid);
-                                  return (
-                                    <span key={gid} className="px-[0.65rem] py-[0.15rem] rounded-full bg-[#F6F5F0] border border-[#E5E2DC] text-[0.75rem] font-bold text-[#2B2A27]">
-                                      {grp?.name}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                            {/* 操作按鈕區：編輯 & 刪除 */}
-                            <div className="flex items-center gap-[0.45rem] shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => handleStartEditJudge(acc)}
-                                className="px-[0.8rem] py-[0.45rem] rounded-xl bg-[#F6F5F0] hover:bg-[#E06D3B] hover:text-white border border-[#E5E2DC] text-[0.78rem] font-bold text-[#2B2A27] flex items-center gap-[0.3rem] transition cursor-pointer whitespace-nowrap"
-                              >
-                                <i data-lucide="pencil" className="w-[0.85rem] h-[0.85rem]"></i>
-                                <span>編輯</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteJudge(acc)}
-                                className="px-[0.8rem] py-[0.45rem] rounded-xl bg-white hover:bg-[#D9534F] hover:text-white border border-[#E5E2DC] text-[0.78rem] font-bold text-[#D9534F] flex items-center gap-[0.3rem] transition cursor-pointer whitespace-nowrap"
-                              >
-                                <i data-lucide="trash-2" className="w-[0.85rem] h-[0.85rem]"></i>
-                                <span>刪除</span>
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {/* ==================== 分頁 4：系統維護與資料備份 ==================== */}
               {adminTab === 'maintenance' && (
                 <div className="space-y-[1.5rem] fade-in">
                   <div>
-                    <h2 className="text-[1.1rem] font-bold text-[#2B2A27]">系統維護、全站備份與資料還原</h2>
+                    <h2 className="text-[1.1rem] font-bold text-[#2B2A27]">系統維護與資料備份</h2>
                     <p className="text-[0.82rem] text-[#706E67] mt-[0.2rem]">
-                      競賽審查期間建議定期匯出 JSON 系統備份檔，完整保存評審帳號設定、作品清單與所有給分評語紀錄。
+                      競賽審查期間建議定期匯出 JSON 系統備份檔，完整保存評審帳號設定、作品清單與所有給分評語紀錄（自動同步儲存於本機獨立儲存區）。
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-[1.25rem]">
-                    {/* 卡片 1：匯出完整系統備份 */}
                     <div className="bg-[#FAF9F5] rounded-2xl border border-[#E5E2DC] p-[1.5rem] flex flex-col justify-between space-y-[1rem]">
                       <div className="space-y-[0.5rem]">
                         <div className="w-[2.75rem] h-[2.75rem] rounded-xl bg-[#2E7D32]/15 text-[#2E7D32] flex items-center justify-center">
                           <i data-lucide="download-cloud" className="w-[1.4rem] h-[1.4rem]"></i>
                         </div>
-                        <h3 className="text-[1rem] font-bold text-[#2B2A27]">匯出完整系統備份 (JSON)</h3>
+                        <h3 className="text-[1rem] font-bold text-[#2B2A27]">全站資料 JSON 備份下載</h3>
                         <p className="text-[0.8rem] text-[#706E67] leading-relaxed">
                           將目前全縣 {accounts.filter(a => a.role === 'JUDGE').length} 位評審帳號、{projects.length} 件參賽作品與所有評分評語打包下載至本機電腦保存。
                         </p>
@@ -2666,13 +2721,12 @@
                       </button>
                     </div>
 
-                    {/* 卡片 2：還原系統備份檔 */}
                     <div className="bg-[#FAF9F5] rounded-2xl border border-[#E5E2DC] p-[1.5rem] flex flex-col justify-between space-y-[1rem]">
                       <div className="space-y-[0.5rem]">
                         <div className="w-[2.75rem] h-[2.75rem] rounded-xl bg-[#E06D3B]/15 text-[#E06D3B] flex items-center justify-center">
                           <i data-lucide="upload-cloud" className="w-[1.4rem] h-[1.4rem]"></i>
                         </div>
-                        <h3 className="text-[1rem] font-bold text-[#2B2A27]">從備份檔還原系統資料</h3>
+                        <h3 className="text-[1rem] font-bold text-[#2B2A27]">匯入還原 JSON 備份</h3>
                         <p className="text-[0.8rem] text-[#706E67] leading-relaxed">
                           選取先前匯出的 <code className="bg-white px-1 rounded border border-[#E5E2DC]">.json</code> 系統備份檔案，立即還原當時的帳號權限、作品清單與評分紀錄。
                         </p>
@@ -2688,15 +2742,14 @@
                       </label>
                     </div>
 
-                    {/* 卡片 3：重置系統為預設範例 */}
                     <div className="bg-[#FAF9F5] rounded-2xl border border-[#E5E2DC] p-[1.5rem] flex flex-col justify-between space-y-[1rem]">
                       <div className="space-y-[0.5rem]">
                         <div className="w-[2.75rem] h-[2.75rem] rounded-xl bg-[#D9534F]/15 text-[#D9534F] flex items-center justify-center">
                           <i data-lucide="rotate-ccw" className="w-[1.4rem] h-[1.4rem]"></i>
                         </div>
-                        <h3 className="text-[1rem] font-bold text-[#2B2A27]">重置系統至預設初始狀態</h3>
+                        <h3 className="text-[1rem] font-bold text-[#2B2A27]">恢復初始範例資料</h3>
                         <p className="text-[0.8rem] text-[#706E67] leading-relaxed">
-                          清除測試期間修改的帳號、作品與評分紀錄，一鍵恢復為 115 學年度預設 7 大組別範例資料。
+                          清除測試期間修改的帳號、作品與評分紀錄，一鍵恢復為 115 學年度預設 7 大組別初始範例資料。
                         </p>
                       </div>
                       <button
@@ -2704,7 +2757,7 @@
                         onClick={() => setConfirmResetSystem(true)}
                         className="w-full py-[0.7rem] rounded-xl bg-white hover:bg-[#D9534F] hover:text-white border border-[#D9534F]/40 text-[#D9534F] text-[0.85rem] font-bold cursor-pointer transition"
                       >
-                        重置為預設範例資料
+                        恢復初始範例資料
                       </button>
                     </div>
                   </div>
