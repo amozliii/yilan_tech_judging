@@ -7,44 +7,24 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --font-scale: 1;
-    }
+    :root { --font-scale: 1; }
     html {
       font-size: calc(16px * var(--font-scale));
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #F7F5F0;
       color: #2B2A27;
     }
-    body {
-      background-color: #F7F5F0;
-      color: #2B2A27;
-      margin: 0;
-      padding: 0;
-    }
+    body { background-color: #F7F5F0; color: #2B2A27; margin: 0; padding: 0; }
     .muji-card {
       background-color: #FFFFFF;
       border: 1px solid #E5E0D8;
       border-radius: 12px;
       box-shadow: 0 2px 8px rgba(43, 42, 39, 0.03);
     }
-    .muji-btn-primary {
-      background-color: #C85A32;
-      color: #FFFFFF;
-      transition: all 0.15s ease;
-    }
-    .muji-btn-primary:hover {
-      background-color: #B04B26;
-    }
-    .muji-btn-secondary {
-      background-color: #EFECE6;
-      color: #2B2A27;
-      border: 1px solid #DDD6CA;
-      transition: all 0.15s ease;
-    }
-    .muji-btn-secondary:hover {
-      background-color: #E5E0D8;
-    }
+    .muji-btn-primary { background-color: #C85A32; color: #FFFFFF; transition: all 0.15s ease; }
+    .muji-btn-primary:hover { background-color: #B04B26; }
+    .muji-btn-secondary { background-color: #EFECE6; color: #2B2A27; border: 1px solid #DDD6CA; transition: all 0.15s ease; }
+    .muji-btn-secondary:hover { background-color: #E5E0D8; }
     .muji-input {
       background-color: #FAF9F6;
       border: 1px solid #D6CFC3;
@@ -52,11 +32,7 @@
       border-radius: 8px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    .muji-input:focus {
-      outline: none;
-      border-color: #C85A32;
-      background-color: #FFFFFF;
-    }
+    .muji-input:focus { outline: none; border-color: #C85A32; background-color: #FFFFFF; }
     input[type="range"].muji-slider {
       -webkit-appearance: none;
       width: 100%;
@@ -85,9 +61,7 @@
       border: 2px solid #FFFFFF;
       box-shadow: 0 1px 4px rgba(0,0,0,0.25);
     }
-    .score-cell {
-      white-space: nowrap;
-    }
+    .score-cell { white-space: nowrap; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -148,8 +122,8 @@
     </div>
   </header>
 
-  <!-- ==================== 視圖 1：首次啟用設定精靈 ==================== -->
-  <main id="view-setup" class="hidden flex-1 flex items-center justify-center p-4">
+  <!-- 視圖 1：首次啟用設定精靈（預設可見，由 JS 依狀態切換，避免腳本異常時白屏） -->
+  <main id="view-setup" class="flex-1 flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-lg p-6 sm:p-8">
       <div class="flex items-center gap-2 mb-3">
         <span class="px-2.5 py-0.5 text-xs font-bold rounded bg-[#F7ECE6] text-[#C85A32]">115學年度</span>
@@ -192,7 +166,7 @@
     </div>
   </main>
 
-  <!-- ==================== 視圖 2：純帳號密碼正式登入入口 ==================== -->
+  <!-- 視圖 2：純帳號密碼正式登入入口 -->
   <main id="view-login" class="hidden flex-1 flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-md p-6 sm:p-8">
       <div class="flex items-center gap-2 mb-3">
@@ -228,7 +202,7 @@
     </div>
   </main>
 
-  <!-- ==================== 視圖 3：評審委員雙欄工作台 ==================== -->
+  <!-- 視圖 3：評審委員雙欄工作台 -->
   <main id="view-judge" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
     <div class="muji-card p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-3">
@@ -311,7 +285,7 @@
     </div>
   </main>
 
-  <!-- ==================== 視圖 4：系統管理員 / 共同管理者後台 ==================== -->
+  <!-- 視圖 4：系統管理員 / 共同管理者後台 -->
   <main id="view-admin" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
     <div class="flex flex-wrap gap-2 mb-5 border-b border-[#E5E0D8] pb-3">
       <button id="tab-btn-scores" onclick="switchAdminTab('scores')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
@@ -365,15 +339,13 @@
       </div>
     </section>
 
-    <!-- 分頁 2：參賽作品管理與「分組獨立匯入」（核心優化區） -->
+    <!-- 分頁 2：參賽作品管理與分組獨立匯入 -->
     <section id="admin-panel-works" class="hidden space-y-5">
-      <!-- 頂部目標組別鎖定與分組 CSV 匯入區 -->
       <div class="muji-card p-5 border-2 border-[#C85A32]/30 bg-[#FFFDFB]">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-4 border-b border-[#E5E0D8]">
           <div class="flex flex-wrap items-center gap-3">
             <span class="px-2.5 py-1 rounded bg-[#F7ECE6] text-[#C85A32] text-xs font-bold">步驟 1：選擇目標組別</span>
-            <select id="admin-target-work-category" onchange="onTargetWorkCategoryChange()" class="muji-input px-3.5 py-2 text-sm sm:text-base font-bold text-[#C85A32] border-[#C85A32]">
-            </select>
+            <select id="admin-target-work-category" onchange="onTargetWorkCategoryChange()" class="muji-input px-3.5 py-2 text-sm sm:text-base font-bold text-[#C85A32] border-[#C85A32]"></select>
             <span id="target-category-count-badge" class="px-2.5 py-1 rounded-full bg-[#EFECE6] text-xs font-bold text-[#2B2A27]">
               目前共 0 件
             </span>
@@ -407,7 +379,6 @@
         </div>
       </div>
 
-      <!-- 下方左右雙欄：左側單筆新增（自動帶入上方選定組別）＋ 右側該組作品清單 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-4 muji-card p-5">
           <h3 class="font-bold text-base mb-1">＋ 單筆新增參賽作品</h3>
@@ -606,7 +577,7 @@
     </section>
   </main>
 
-  <!-- ==================== 置中高對比彈出式確認提醒視窗 ==================== -->
+  <!-- 置中高對比彈出式確認提醒視窗 -->
   <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-sm p-6 text-center shadow-xl">
       <div id="modal-icon" class="w-12 h-12 rounded-full bg-[#EBF3ED] text-[#4F7759] flex items-center justify-center mx-auto mb-3 text-2xl font-bold">
@@ -621,7 +592,6 @@
   </div>
 
   <script>
-    // ==================== 1. 競賽組別與三套動態配分規則定義 ====================
     const CATEGORIES = [
       "國小 Scratch 動畫短片組",
       "國小 Scratch 互動遊戲組",
@@ -666,7 +636,6 @@
       }
     }
 
-    // ==================== 2. 系統儲存狀態初始化 ====================
     const STORAGE_KEY = "yilan_tech_judging_official_store_v1";
 
     let appState = {
@@ -695,10 +664,13 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error("儲存系統資料失敗", e);
+      }
     }
 
-    // ==================== 3. 彈出式提醒視窗與通用工具 ====================
     function showModal(title, message, isWarning = false) {
       const modal = document.getElementById("feedback-modal");
       const icon = document.getElementById("modal-icon");
@@ -721,24 +693,22 @@
     function setFontScale(scale) {
       document.documentElement.style.setProperty("--font-scale", scale);
       ["sm", "md", "lg"].forEach(k => {
-        const btn = document.getElementById(`font-btn-${k}`);
-        if (!btn) return;
-        btn.className = "px-2 py-1 rounded font-medium hover:bg-white transition";
+        const btn = document.getElementById("font-btn-" + k);
+        if (btn) btn.className = "px-2 py-1 rounded font-medium hover:bg-white transition";
       });
       const activeKey = scale < 1 ? "sm" : scale > 1 ? "lg" : "md";
-      const activeBtn = document.getElementById(`font-btn-${activeKey}`);
-      if (activeBtn) {
-        activeBtn.className = "px-2 py-1 rounded font-bold bg-white text-[#C85A32] shadow-sm transition";
-      }
+      const activeBtn = document.getElementById("font-btn-" + activeKey);
+      if (activeBtn) activeBtn.className = "px-2 py-1 rounded font-bold bg-white text-[#C85A32] shadow-sm transition";
     }
 
     function togglePasswordVisibility(inputId) {
       const inp = document.getElementById(inputId);
-      inp.type = inp.type === "password" ? "text" : "password";
+      if (inp) inp.type = inp.type === "password" ? "text" : "password";
     }
 
     function toggleAdminDropdown(forceState) {
       const dd = document.getElementById("admin-dropdown");
+      if (!dd) return;
       if (typeof forceState === "boolean") {
         dd.classList.toggle("hidden", !forceState);
       } else {
@@ -753,37 +723,42 @@
       }
     });
 
-    // ==================== 4. 初始化精靈與登入／登出邏輯 ====================
     function renderRoute() {
-      document.getElementById("view-setup").classList.add("hidden");
-      document.getElementById("view-login").classList.add("hidden");
-      document.getElementById("view-judge").classList.add("hidden");
-      document.getElementById("view-admin").classList.add("hidden");
-      document.getElementById("top-navbar").classList.add("hidden");
+      const viewSetup = document.getElementById("view-setup");
+      const viewLogin = document.getElementById("view-login");
+      const viewJudge = document.getElementById("view-judge");
+      const viewAdmin = document.getElementById("view-admin");
+      const topNavbar = document.getElementById("top-navbar");
+
+      viewSetup.classList.add("hidden");
+      viewLogin.classList.add("hidden");
+      viewJudge.classList.add("hidden");
+      viewAdmin.classList.add("hidden");
+      topNavbar.classList.add("hidden");
 
       if (!appState.superAdmin) {
-        document.getElementById("view-setup").classList.remove("hidden");
+        viewSetup.classList.remove("hidden");
         return;
       }
 
       if (!currentUser) {
-        document.getElementById("view-login").classList.remove("hidden");
+        viewLogin.classList.remove("hidden");
         return;
       }
 
-      document.getElementById("top-navbar").classList.remove("hidden");
+      topNavbar.classList.remove("hidden");
       document.getElementById("user-display-name").textContent = currentUser.data.name;
 
       if (currentUser.role === "judge") {
         document.getElementById("user-role-tag").textContent = "（評審委員）";
         document.getElementById("admin-menu-wrapper").classList.add("hidden");
-        document.getElementById("view-judge").classList.remove("hidden");
+        viewJudge.classList.remove("hidden");
         initJudgeWorkspace();
       } else {
         const isSuper = currentUser.role === "super";
         document.getElementById("user-role-tag").textContent = isSuper ? "（最高系統管理員）" : "（共同管理者）";
         document.getElementById("admin-menu-wrapper").classList.remove("hidden");
-        document.getElementById("view-admin").classList.remove("hidden");
+        viewAdmin.classList.remove("hidden");
         initAdminWorkspace();
       }
     }
@@ -842,7 +817,6 @@
       renderRoute();
     }
 
-    // ==================== 5. 評審委員工作台邏輯 ====================
     function initJudgeWorkspace() {
       const allowedCats = currentUser.data.categories && currentUser.data.categories.length > 0
         ? currentUser.data.categories
@@ -908,25 +882,17 @@
     function getEmbedUrl(url) {
       if (!url) return "";
       const ilcMatch = url.match(/https?:\/\/s300\.ilc\.edu\.tw\/projects\/(\d+)/);
-      if (ilcMatch) {
-        return `https://s300.ilc.edu.tw/projects/${ilcMatch[1]}/embed`;
-      }
+      if (ilcMatch) return `https://s300.ilc.edu.tw/projects/${ilcMatch[1]}/embed`;
       const scratchMatch = url.match(/https?:\/\/scratch\.mit\.edu\/projects\/(\d+)/);
-      if (scratchMatch) {
-        return `https://scratch.mit.edu/projects/${scratchMatch[1]}/embed`;
-      }
+      if (scratchMatch) return `https://scratch.mit.edu/projects/${scratchMatch[1]}/embed`;
       const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
-      if (ytMatch) {
-        return `https://www.youtube.com/embed/${ytMatch[1]}`;
-      }
+      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
       return url;
     }
 
     function reloadWorkIframe() {
       const iframe = document.getElementById("work-preview-iframe");
-      if (iframe) {
-        iframe.src = iframe.src;
-      }
+      if (iframe) iframe.src = iframe.src;
     }
 
     function renderJudgeWorkDetail() {
@@ -1020,17 +986,17 @@
     }
 
     function syncInputFromSlider(key) {
-      const val = document.getElementById(`slider-${key}`).value;
-      document.getElementById(`num-${key}`).value = val;
+      const val = document.getElementById("slider-" + key).value;
+      document.getElementById("num-" + key).value = val;
       recalcJudgeTotal();
     }
 
     function syncSliderFromInput(key, max) {
-      let val = parseInt(document.getElementById(`num-${key}`).value, 10);
+      let val = parseInt(document.getElementById("num-" + key).value, 10);
       if (isNaN(val) || val < 0) val = 0;
       if (val > max) val = max;
-      document.getElementById(`num-${key}`).value = val;
-      document.getElementById(`slider-${key}`).value = val;
+      document.getElementById("num-" + key).value = val;
+      document.getElementById("slider-" + key).value = val;
       recalcJudgeTotal();
     }
 
@@ -1076,8 +1042,8 @@
     function markAbsentZeroAndNext() {
       if (!currentJudgeWorkId) return;
       ["c1", "c2", "c3", "c4"].forEach(k => {
-        const s = document.getElementById(`slider-${k}`);
-        const n = document.getElementById(`num-${k}`);
+        const s = document.getElementById("slider-" + k);
+        const n = document.getElementById("num-" + k);
         if (s) s.value = 0;
         if (n) n.value = 0;
       });
@@ -1086,7 +1052,6 @@
       saveJudgeScore(true);
     }
 
-    // ==================== 6. 管理員後台權限與分頁控制 ====================
     function getAllowedAdminCategories() {
       if (currentUser.role === "super") return CATEGORIES;
       return currentUser.data.categories && currentUser.data.categories.length > 0
@@ -1150,10 +1115,10 @@
     function switchAdminTab(tabName) {
       activeAdminTab = tabName;
       ["scores", "works", "judges", "coadmins", "backup"].forEach(t => {
-        const panel = document.getElementById(`admin-panel-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById("admin-panel-" + t);
+        const btn = document.getElementById("tab-btn-" + t);
         const isActive = t === tabName;
-        panel.classList.toggle("hidden", !isActive);
+        if (panel) panel.classList.toggle("hidden", !isActive);
         if (btn) {
           btn.className = isActive
             ? "px-4 py-2 rounded-lg text-sm font-bold bg-[#C85A32] text-white shadow-sm transition"
@@ -1167,7 +1132,6 @@
       if (tabName === "coadmins") renderCoAdminsTable();
     }
 
-    // ==================== 7. 成績總表計算與 CSV 匯出 ====================
     function calculateWorkScoreSummary(work) {
       const catJudges = appState.judges.filter(j => j.categories && j.categories.includes(work.category));
       const workScores = appState.scores[work.id] || {};
@@ -1261,7 +1225,6 @@
       a.click();
     }
 
-    // ==================== 8. 參賽作品管理與「分組獨立 CSV 匯入」 ====================
     function onTargetWorkCategoryChange() {
       const targetCat = document.getElementById("admin-target-work-category").value;
       if (!targetCat) return;
@@ -1272,8 +1235,6 @@
       document.getElementById("upload-btn-cat-label").textContent = targetCat;
       document.getElementById("single-work-category-display").value = targetCat;
       document.getElementById("works-list-cat-title").textContent = targetCat;
-
-      // 自動依組別預設作品類型
       document.getElementById("single-work-type").value = targetCat.includes("APP") ? "APP" : "SCRATCH";
 
       renderAdminWorksTable();
@@ -1355,7 +1316,6 @@
           return;
         }
 
-        // 自動判斷標題列是「4 欄（隊伍,作品名,類型,網址）」或「5 欄（組別,隊伍,作品名,類型,網址）」
         const header = rows[0];
         const hasCategoryCol = header[0] && header[0].includes("組別");
         const defaultType = targetCat.includes("APP") ? "APP" : "SCRATCH";
@@ -1374,7 +1334,7 @@
 
           importedWorks.push({
             id: `w_${Date.now()}_${i}`,
-            category: targetCat, // 強制歸入目前選定的目標組別，不覆蓋其他組
+            category: targetCat,
             team: team,
             title: title || "未命名作品",
             type: typeRaw ? (typeRaw.toUpperCase() === "APP" ? "APP" : "SCRATCH") : defaultType,
@@ -1389,7 +1349,6 @@
           return;
         }
 
-        // 僅覆蓋「targetCat」這一組的資料，其他組別完全不受影響
         if (overwrite) {
           appState.works = appState.works.filter(w => w.category !== targetCat);
         }
@@ -1427,10 +1386,7 @@
     function renderAdminWorksTable() {
       const cat = document.getElementById("admin-target-work-category").value;
       const tbody = document.getElementById("admin-works-tbody");
-      if (!cat) {
-        tbody.innerHTML = "";
-        return;
-      }
+      if (!cat || !tbody) return;
 
       const works = appState.works.filter(w => w.category === cat);
       if (works.length === 0) {
@@ -1480,7 +1436,6 @@
       showModal("已刪除作品", `作品「${w.team} - ${w.title}」已從清單移除。`);
     }
 
-    // ==================== 9. 評審帳號新增 / 修改 / 刪除 ====================
     function renderAdminJudgesTable() {
       const tbody = document.getElementById("admin-judges-tbody");
       const allowedCats = getAllowedAdminCategories();
@@ -1588,7 +1543,6 @@
       showModal("已刪除完成", `評審委員「${j.name}」的帳號已從系統移除。`);
     }
 
-    // ==================== 10. 共同管理者權限管理 ====================
     function renderCoAdminsTable() {
       const tbody = document.getElementById("admin-coadmins-tbody");
       if (appState.coAdmins.length === 0) {
@@ -1667,7 +1621,6 @@
       showModal("已刪除完成", `共同管理者「${c.name}」的權限已移除。`);
     }
 
-    // ==================== 11. 單機 JSON 備份還原與密碼變更 ====================
     function exportSystemBackup() {
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
@@ -1711,9 +1664,10 @@
       showModal("密碼已更新", "最高管理員登入密碼已修改完成，建議重新下載一份單機備份檔保存。");
     }
 
-    // 啟動系統
-    loadState();
-    renderRoute();
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      renderRoute();
+    });
   </script>
 </body>
 </html>
