@@ -122,7 +122,7 @@
     </div>
   </header>
 
-  <!-- 視圖 1：首次啟用設定精靈（預設可見，由 JS 依狀態切換，避免腳本異常時白屏） -->
+  <!-- 視圖 1：首次啟用設定精靈 -->
   <main id="view-setup" class="flex-1 flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-lg p-6 sm:p-8">
       <div class="flex items-center gap-2 mb-3">
@@ -592,11 +592,12 @@
   </div>
 
   <script>
+    // ==================== 1. 競賽 7 大正式組別與三套動態配分規則 ====================
     const CATEGORIES = [
-      "國小 Scratch 動畫短片組",
-      "國小 Scratch 互動遊戲組",
-      "國中 Scratch 動畫短片組",
-      "國中 Scratch 互動遊戲組",
+      "國小 Scratch 動畫公開組",
+      "國小 Scratch 動畫挑戰組",
+      "國小 Scratch 遊戲公開組",
+      "國小 Scratch 遊戲挑戰組",
       "國中 Scratch 生活應用組",
       "國中 APP 遊戲組",
       "國中 APP 生活應用組"
@@ -624,6 +625,7 @@
           ]
         };
       } else {
+        // Scratch 5 組（國小動畫公開/挑戰、國小遊戲公開/挑戰、國中生活應用）通用配分（30 / 30 / 30 / 10）
         return {
           label: "Scratch 組別配分（30 / 30 / 30 / 10）",
           criteria: [
@@ -657,6 +659,16 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           appState = Object.assign(appState, parsed);
+          // 自動校正既有作品的類型標籤（確保 Scratch 組別為 SCRATCH，APP 組別為 APP）
+          let fixed = false;
+          appState.works.forEach(w => {
+            const expectedType = w.category.includes("APP") ? "APP" : "SCRATCH";
+            if (w.type !== expectedType) {
+              w.type = expectedType;
+              fixed = true;
+            }
+          });
+          if (fixed) saveState();
         }
       } catch (e) {
         console.error("讀取系統資料失敗", e);
@@ -819,12 +831,13 @@
 
     function initJudgeWorkspace() {
       const allowedCats = currentUser.data.categories && currentUser.data.categories.length > 0
-        ? currentUser.data.categories
+        ? currentUser.data.categories.filter(c => CATEGORIES.includes(c))
         : CATEGORIES;
 
+      const finalCats = allowedCats.length > 0 ? allowedCats : CATEGORIES;
       const catSelect = document.getElementById("judge-category-select");
-      catSelect.innerHTML = allowedCats.map(c => `<option value="${c}">${c}</option>`).join("");
-      currentJudgeCategory = allowedCats[0];
+      catSelect.innerHTML = finalCats.map(c => `<option value="${c}">${c}</option>`).join("");
+      currentJudgeCategory = finalCats[0];
       catSelect.value = currentJudgeCategory;
       onJudgeCategoryChange();
     }
@@ -1054,9 +1067,8 @@
 
     function getAllowedAdminCategories() {
       if (currentUser.role === "super") return CATEGORIES;
-      return currentUser.data.categories && currentUser.data.categories.length > 0
-        ? currentUser.data.categories
-        : [];
+      const filtered = (currentUser.data.categories || []).filter(c => CATEGORIES.includes(c));
+      return filtered.length > 0 ? filtered : CATEGORIES;
     }
 
     function hasAdminPermission(permKey) {
@@ -1318,7 +1330,7 @@
 
         const header = rows[0];
         const hasCategoryCol = header[0] && header[0].includes("組別");
-        const defaultType = targetCat.includes("APP") ? "APP" : "SCRATCH";
+        const correctType = targetCat.includes("APP") ? "APP" : "SCRATCH";
 
         const overwrite = document.getElementById("csv-overwrite-checkbox").checked;
         const importedWorks = [];
@@ -1327,7 +1339,6 @@
           const cols = rows[i];
           const team = hasCategoryCol ? cols[1] : cols[0];
           const title = hasCategoryCol ? cols[2] : cols[1];
-          const typeRaw = hasCategoryCol ? cols[3] : cols[2];
           const url = hasCategoryCol ? cols[4] : cols[3];
 
           if (!team) continue;
@@ -1337,7 +1348,7 @@
             category: targetCat,
             team: team,
             title: title || "未命名作品",
-            type: typeRaw ? (typeRaw.toUpperCase() === "APP" ? "APP" : "SCRATCH") : defaultType,
+            type: correctType, // 依目標組別自動設定正確的 SCRATCH 或 APP 類型
             url: url || "",
             ccPenalty: false
           });
