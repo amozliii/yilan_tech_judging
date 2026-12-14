@@ -236,11 +236,19 @@
             <span class="text-[#6E6A63]">作品名稱：</span>
             <strong id="work-title-label" class="text-[#2B2A27]"></strong>
           </div>
-          <div id="work-external-links" class="flex items-center gap-2"></div>
+          <div id="work-external-links" class="flex items-center gap-1.5 flex-wrap"></div>
         </div>
 
-        <!-- 作品獨立連動操作台（解決 s300.ilc.edu.tw 阻擋 iframe 內嵌） -->
-        <div id="work-preview-container" class="w-full min-h-[420px] sm:min-h-[480px] rounded-xl border border-[#E5E0D8] bg-[#FAF9F6] p-6 flex flex-col items-center justify-center text-center"></div>
+        <div id="work-mode-hint" class="hidden mb-3 px-3 py-2 rounded-lg bg-[#FDF8EC] border border-[#EAD7A4] text-[11px] text-[#7A5B14] flex flex-wrap items-center justify-between gap-2">
+          <span>💡 若縣網作品設為「僅限評審帳號登入讀取」而無法直接播放，請點右側「並排連動視窗」檢視原網頁。</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="switchPlayerEngine('turbowarp')" class="px-2 py-0.5 rounded bg-white border border-[#D4B975] font-bold">引擎1</button>
+            <button type="button" onclick="switchPlayerEngine('forkphorus')" class="px-2 py-0.5 rounded bg-white border border-[#D4B975] font-bold">引擎2</button>
+            <button type="button" onclick="triggerLinkedPopup()" class="px-2 py-0.5 rounded bg-[#7A5B14] text-white font-bold">並排連動視窗</button>
+          </div>
+        </div>
+
+        <div id="work-preview-container" class="w-full h-[460px] sm:h-[520px] rounded-xl border border-[#E5E0D8] bg-[#FAF9F6] overflow-hidden relative flex items-center justify-center"></div>
       </div>
 
       <div class="lg:col-span-5 muji-card p-4 sm:p-5">
@@ -643,7 +651,8 @@
     let activeAdminTab = "scores";
     let currentJudgeCategory = "";
     let currentJudgeWorkId = "";
-    let linkedWorkPopup = null; // 追蹤左側自動並排的獨立作品視窗
+    let playerEngine = "turbowarp"; // 預設使用內嵌式 Scratch 獨立播放器
+    let linkedWorkPopup = null;
 
     function loadState() {
       try {
@@ -883,34 +892,51 @@
       renderJudgeWorkDetail();
     }
 
-    // 開啟或連動更新左側並排獨立視窗
-    function openOrSyncWorkPopup(url, forceOpen = false) {
-      if (!url) return;
-      const isPopupAlive = linkedWorkPopup && !linkedWorkPopup.closed;
+    function switchPlayerEngine(engine) {
+      playerEngine = engine;
+      renderJudgeWorkDetail();
+    }
 
-      if (isPopupAlive) {
-        linkedWorkPopup.location.href = url;
-        if (forceOpen) linkedWorkPopup.focus();
-      } else if (forceOpen) {
-        const leftWidth = Math.max(720, Math.floor(window.screen.availWidth * 0.56));
-        const height = window.screen.availHeight - 40;
-        linkedWorkPopup = window.open(
-          url,
-          "yilan_competition_work_viewer",
-          `width=${leftWidth},height=${height},left=0,top=0,resizable=yes,scrollbars=yes`
-        );
+    function triggerLinkedPopup() {
+      const work = appState.works.find(w => w.id === currentJudgeWorkId);
+      if (!work || !work.url) return;
+      const leftWidth = Math.max(720, Math.floor(window.screen.availWidth * 0.56));
+      const height = window.screen.availHeight - 40;
+      linkedWorkPopup = window.open(
+        work.url,
+        "yilan_competition_work_viewer",
+        `width=${leftWidth},height=${height},left=0,top=0,resizable=yes,scrollbars=yes`
+      );
+    }
+
+    function buildDirectEmbedUrl(url) {
+      if (!url) return "";
+      const projectMatch = url.match(/\/projects\/(\d+)/);
+      if (projectMatch) {
+        const projectId = projectMatch[1];
+        // 使用內嵌式獨立 Scratch 播放器直接載入專案檔案，繞過 s300.ilc.edu.tw 的 X-Frame-Options 阻擋
+        const projectJsonUrl = encodeURIComponent(`https://s300.ilc.edu.tw/projects/${projectId}/get`);
+        if (playerEngine === "forkphorus") {
+          return `https://forkphorus.github.io/embed.html?id=${projectId}&project_url=${projectJsonUrl}&auto-start=false`;
+        }
+        return `https://turbowarp.org/embed?project_url=${projectJsonUrl}`;
       }
+      const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
+      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+      return url;
     }
 
     function renderJudgeWorkDetail() {
       const work = appState.works.find(w => w.id === currentJudgeWorkId);
       const previewContainer = document.getElementById("work-preview-container");
       const extLinks = document.getElementById("work-external-links");
+      const modeHint = document.getElementById("work-mode-hint");
 
       if (!work) {
         document.getElementById("work-team-label").textContent = "-";
         document.getElementById("work-title-label").textContent = "尚無作品資料";
         extLinks.innerHTML = "";
+        modeHint.classList.add("hidden");
         previewContainer.innerHTML = `<p class="text-sm text-[#6E6A63]">本組別目前尚無參賽作品</p>`;
         renderRubricSliders(null);
         return;
@@ -920,11 +946,12 @@
       document.getElementById("work-title-label").textContent = work.title;
 
       const isAbsent = work.title.includes("【缺繳】") || !work.url;
+      modeHint.classList.toggle("hidden", isAbsent);
 
       if (isAbsent) {
         extLinks.innerHTML = `<span class="px-2 py-0.5 rounded bg-gray-200 text-gray-700 font-bold">缺繳狀態</span>`;
         previewContainer.innerHTML = `
-          <div class="max-w-md">
+          <div class="text-center p-6 max-w-md">
             <div class="w-14 h-14 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center mx-auto mb-3 text-2xl font-bold">!</div>
             <h4 class="text-lg font-bold text-[#2B2A27] mb-1">本隊伍未上傳作品（缺繳）</h4>
             <p class="text-xs text-[#6E6A63] mb-4">此編號保留連號紀錄，無須檢視作品內容，可直接標記缺繳 0 分並進入下一件。</p>
@@ -934,39 +961,19 @@
           </div>
         `;
       } else {
-        // 若評審已開啟過並排視窗，切換上一件／下一件時自動同步更新該視窗網址
-        openOrSyncWorkPopup(work.url, false);
+        if (linkedWorkPopup && !linkedWorkPopup.closed) {
+          linkedWorkPopup.location.href = work.url;
+        }
 
         extLinks.innerHTML = `
           <a href="${work.url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-white border border-[#D6CFC3] hover:border-[#C85A32] text-[#2B2A27] font-bold">
-            ↗ 新分頁開啟
+            ↗ 新分頁開啟原作品頁
           </a>
         `;
 
+        const embedSrc = buildDirectEmbedUrl(work.url);
         previewContainer.innerHTML = `
-          <div class="max-w-md space-y-4">
-            <div class="w-16 h-16 rounded-2xl bg-[#F7ECE6] text-[#C85A32] flex items-center justify-center mx-auto text-3xl font-bold">
-              🖥️
-            </div>
-            <div>
-              <span class="px-2.5 py-0.5 rounded bg-[#EFECE6] text-[#2B2A27] text-xs font-bold">${work.team} ・ ${work.type}</span>
-              <h4 class="text-lg sm:text-xl font-bold text-[#2B2A27] mt-2">${work.title}</h4>
-              <p class="text-xs text-[#6E6A63] mt-2 leading-relaxed">
-                因縣網競賽平台（s300.ilc.edu.tw）啟用跨站安全防護，請點擊下方按鈕開啟「連動作品視窗」。開啟後，每當您切換「下一件」時，作品視窗將<strong>自動同步換頁</strong>。
-              </p>
-            </div>
-            <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-              <button type="button" onclick="openOrSyncWorkPopup('${work.url}', true)" class="muji-btn-primary px-5 py-3 rounded-xl text-sm font-bold shadow-sm w-full sm:w-auto">
-                🚀 開啟 / 切換連動作品視窗
-              </button>
-              <a href="${work.url}" target="_blank" rel="noopener" class="muji-btn-secondary px-4 py-3 rounded-xl text-xs font-bold w-full sm:w-auto">
-                以一般瀏覽器分頁開啟 ↗
-              </a>
-            </div>
-            <div class="text-[11px] text-[#6E6A63] bg-white border border-[#E5E0D8] rounded-lg px-3 py-2 break-all">
-              作品連結：${work.url}
-            </div>
-          </div>
+          <iframe id="work-preview-iframe" src="${embedSrc}" class="w-full h-full border-0 bg-white" allowtransparency="true" allowfullscreen allow="autoplay; fullscreen"></iframe>
         `;
       }
 
