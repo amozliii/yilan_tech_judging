@@ -220,7 +220,7 @@
     </div>
   </main>
 
-  <!-- 視圖 3：評審委員雙欄工作台（全自動並排連動視窗模式） -->
+  <!-- 視圖 3：評審委員雙欄工作台（手動觸發並排連動視窗模式，不主動彈窗） -->
   <main id="view-judge" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
     <div class="muji-card p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-3">
@@ -236,7 +236,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- 左側：作品切換與全自動並排連動控制台 -->
+      <!-- 左側：作品切換與手動開啟作品控制面板 -->
       <div class="lg:col-span-6 muji-card p-4 sm:p-5 flex flex-col">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
           <button onclick="navigateWork(-1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1">
@@ -260,7 +260,7 @@
           <div id="work-external-links" class="flex items-center gap-1.5 flex-wrap"></div>
         </div>
 
-        <!-- 並排連動控制面板 -->
+        <!-- 作品檢視控制面板 -->
         <div id="work-linked-panel" class="rounded-xl border border-[#E5E0D8] bg-[#FAF9F6] p-6 sm:p-8 flex flex-col items-center justify-center text-center min-h-[340px]"></div>
       </div>
 
@@ -997,10 +997,11 @@
       catSelect.innerHTML = finalCats.map(c => `<option value="${c}">${c}</option>`).join("");
       currentJudgeCategory = finalCats[0];
       catSelect.value = currentJudgeCategory;
-      onJudgeCategoryChange(true);
+      // 登入後不自動彈出外部視窗，先顯示評比畫面
+      onJudgeCategoryChange(false);
     }
 
-    function onJudgeCategoryChange(autoLaunch = true) {
+    function onJudgeCategoryChange(autoLaunch = false) {
       currentJudgeCategory = document.getElementById("judge-category-select").value;
       const rubric = getRubricByCategory(currentJudgeCategory);
       document.getElementById("judge-rubric-badge").textContent = rubric.label;
@@ -1037,7 +1038,8 @@
 
     function onJudgeWorkChange() {
       currentJudgeWorkId = document.getElementById("judge-work-select").value;
-      renderJudgeWorkDetail(true);
+      // 僅在已手動開啟連動視窗時同步切換網址，絕不自動新開彈窗
+      renderJudgeWorkDetail(false);
     }
 
     function navigateWork(offset) {
@@ -1047,7 +1049,8 @@
       const nextIdx = (idx + offset + catWorks.length) % catWorks.length;
       currentJudgeWorkId = catWorks[nextIdx].id;
       document.getElementById("judge-work-select").value = currentJudgeWorkId;
-      renderJudgeWorkDetail(true);
+      // 僅在已手動開啟連動視窗時同步切換網址，絕不自動新開彈窗
+      renderJudgeWorkDetail(false);
     }
 
     function syncLinkedPopupWindow(url, forceOpen = false) {
@@ -1119,7 +1122,7 @@
               <i data-lucide="file-x-2" class="w-6 h-6"></i>
             </div>
             <h4 class="text-lg font-bold text-[#2B2A27] mb-1">本隊伍未上傳作品（缺繳）</h4>
-            <p class="text-xs text-[#6E6A63] mb-4 leading-relaxed">此編號保留連號紀錄，左側連動視窗無須載入作品，可直接標記缺繳 0 分並自動跳至下一件。</p>
+            <p class="text-xs text-[#6E6A63] mb-4 leading-relaxed">此編號保留連號紀錄，無須載入作品，可直接標記缺繳 0 分並自動跳至下一件。</p>
             <button type="button" onclick="markAbsentZeroAndNext()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
               <span>一鍵標記缺繳 0 分並跳下一件</span>
               <i data-lucide="chevron-right" class="icon-sm"></i>
@@ -1127,9 +1130,8 @@
           </div>
         `;
       } else {
-        if (autoSyncPopup) {
-          syncLinkedPopupWindow(work.url, true);
-        }
+        // 若評審已手動開啟過連動視窗且尚未關閉，則靜默同步網址；否則不主動彈窗
+        syncLinkedPopupWindow(work.url, autoSyncPopup);
 
         const isWindowActive = linkedWorkPopup && !linkedWorkPopup.closed;
 
@@ -1152,7 +1154,7 @@
               </div>
               <h4 class="text-base font-bold text-[#2B2A27]">${work.team} － ${work.title}</h4>
               <p class="text-xs text-[#6E6A63] leading-relaxed">
-                作品已自動載入至左側縣網獨立視窗。您在右側點擊「儲存並跳下一件」或切換作品時，左側視窗會<strong>全自動同步切換至下一件作品</strong>。
+                作品已同步載入至左側縣網獨立視窗。您在右側切換作品時，該視窗會同步切換至對應作品。
               </p>
               <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
                 <button type="button" onclick="manualOpenLinkedWindow()" class="muji-btn-secondary px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5">
@@ -1168,16 +1170,19 @@
               <div class="w-12 h-12 rounded-full bg-[#F7ECE6] text-[#C85A32] flex items-center justify-center mx-auto">
                 <i data-lucide="app-window" class="w-6 h-6"></i>
               </div>
-              <h4 class="text-base font-bold text-[#2B2A27]">啟動縣網作品並排連動視窗</h4>
+              <h4 class="text-base font-bold text-[#2B2A27]">檢視本件參賽作品</h4>
               <p class="text-xs text-[#6E6A63] leading-relaxed">
-                因宜蘭縣網作品需驗證評審帳號登入狀態，請點擊下方按鈕開啟左側並排作品視窗（僅需開啟一次，後續切換作品皆會<strong>全自動連動更新</strong>）。
+                請點擊下方按鈕開啟縣網作品視窗進行檢視（開啟並排視窗後，後續切換作品時將自動同步更新該視窗內容）。
               </p>
-              ${popupBlocked ? `<p class="text-xs font-bold text-[#C85A32]">您的瀏覽器剛剛攔截了自動彈出視窗，請點擊下方按鈕手動啟動一次即可：</p>` : ""}
-              <div class="pt-2">
+              <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                 <button type="button" onclick="manualOpenLinkedWindow()" class="muji-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm inline-flex items-center gap-1.5">
                   <i data-lucide="columns-2" class="icon-inline"></i>
                   <span>開啟左側縣網作品連動視窗</span>
                 </button>
+                <a href="${work.url}" target="_blank" rel="noopener" class="muji-btn-secondary px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="external-link" class="icon-inline text-[#6E6A63]"></i>
+                  <span>以新分頁開啟</span>
+                </a>
               </div>
             </div>
           `;
