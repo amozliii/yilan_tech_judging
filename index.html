@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>115學年度宜蘭縣資訊科技應用競賽 線上評審系統</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root { --font-scale: 1; }
@@ -62,9 +63,16 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.25);
     }
     .score-cell { white-space: nowrap; }
+    .icon-inline { width: 15px; height: 15px; stroke-width: 1.85; flex-shrink: 0; }
+    .icon-sm { width: 14px; height: 14px; stroke-width: 1.85; flex-shrink: 0; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- 雲端同步讀取遮罩 -->
+  <div id="cloud-loading-bar" class="hidden fixed top-0 inset-x-0 z-50 bg-[#C85A32] text-white text-xs py-1.5 px-4 text-center font-bold shadow">
+    正在與 Google 雲端資料庫同步資料，請稍候...
+  </div>
 
   <!-- 頂部全域導覽列 -->
   <header id="top-navbar" class="hidden bg-white border-b border-[#E5E0D8] sticky top-0 z-30">
@@ -77,6 +85,11 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <span id="cloud-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F7F5F0] border border-[#E5E0D8] text-[11px] font-medium text-[#6E6A63]">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-[#4F7759]"></span>
+          <span id="cloud-status-text">雲端已連線</span>
+        </span>
+
         <div class="hidden md:flex items-center bg-[#F7F5F0] border border-[#E5E0D8] rounded-lg p-0.5 text-xs">
           <span class="px-2 text-[#6E6A63]">字體</span>
           <button onclick="setFontScale(0.9)" id="font-btn-sm" class="px-2 py-1 rounded font-medium hover:bg-white transition">小</button>
@@ -92,46 +105,48 @@
 
         <div id="admin-menu-wrapper" class="relative hidden">
           <button onclick="toggleAdminDropdown()" class="muji-btn-primary px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="sliders-horizontal" class="icon-sm"></i>
             <span>系統管理選單</span>
-            <span class="text-xs">▾</span>
+            <i data-lucide="chevron-down" class="icon-sm"></i>
           </button>
           <div id="admin-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white border border-[#E5E0D8] rounded-xl shadow-lg py-1.5 z-50 text-sm">
-            <button id="menu-item-scores" onclick="switchAdminTab('scores'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium">
-              <span>📊</span><span>1. 成績總表與評語匯出</span>
+            <button id="menu-item-scores" onclick="switchAdminTab('scores'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium text-[#2B2A27]">
+              <i data-lucide="bar-chart-3" class="icon-inline text-[#6E6A63]"></i><span>1. 成績總表與評語匯出</span>
             </button>
-            <button id="menu-item-works" onclick="switchAdminTab('works'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium">
-              <span>📁</span><span>2. 參賽作品管理與分組匯入</span>
+            <button id="menu-item-works" onclick="switchAdminTab('works'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium text-[#2B2A27]">
+              <i data-lucide="folder-kanban" class="icon-inline text-[#6E6A63]"></i><span>2. 參賽作品管理與分組匯入</span>
             </button>
-            <button id="menu-item-judges" onclick="switchAdminTab('judges'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium">
-              <span>🧑‍⚖️</span><span>3. 評審帳號與權限維護</span>
+            <button id="menu-item-judges" onclick="switchAdminTab('judges'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium text-[#2B2A27]">
+              <i data-lucide="user-check" class="icon-inline text-[#6E6A63]"></i><span>3. 評審帳號與權限維護</span>
             </button>
             <button id="menu-item-coadmins" onclick="switchAdminTab('coadmins'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium text-[#C85A32]">
-              <span>🛡️</span><span>4. 共同管理者與權限設定</span>
+              <i data-lucide="shield-check" class="icon-inline text-[#C85A32]"></i><span>4. 共同管理者與權限設定</span>
             </button>
             <div class="my-1 border-t border-[#E5E0D8]"></div>
-            <button id="menu-item-backup" onclick="switchAdminTab('backup'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium">
-              <span>💾</span><span>5. 系統單機備份與密碼設定</span>
+            <button id="menu-item-backup" onclick="switchAdminTab('backup'); toggleAdminDropdown(false)" class="w-full text-left px-4 py-2.5 hover:bg-[#F7F5F0] flex items-center gap-2.5 font-medium text-[#2B2A27]">
+              <i data-lucide="cloud-cog" class="icon-inline text-[#6E6A63]"></i><span>5. 雲端同步備份與密碼設定</span>
             </button>
           </div>
         </div>
 
-        <button onclick="logout()" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs sm:text-sm font-bold">
-          登出
+        <button onclick="logout()" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <i data-lucide="log-out" class="icon-sm text-[#6E6A63]"></i>
+          <span>登出</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 視圖 1：首次啟用設定精靈 -->
-  <main id="view-setup" class="flex-1 flex items-center justify-center p-4">
+  <!-- 視圖 1：承辦人專屬初始化設定（僅在網址帶有 ?init=1 且雲端尚未初始化時顯示，一般評審永遠看不到） -->
+  <main id="view-setup" class="hidden flex-1 flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-lg p-6 sm:p-8">
       <div class="flex items-center gap-2 mb-3">
         <span class="px-2.5 py-0.5 text-xs font-bold rounded bg-[#F7ECE6] text-[#C85A32]">115學年度</span>
-        <span class="text-xs font-medium text-[#6E6A63]">宜蘭縣政府教育處</span>
+        <span class="text-xs font-medium text-[#6E6A63]">宜蘭縣政府教育處（承辦人初始化模式）</span>
       </div>
       <h2 class="text-xl sm:text-2xl font-bold text-[#2B2A27] mb-1">系統首次啟用初始化設定</h2>
       <p class="text-sm text-[#6E6A63] mb-6">
-        請由競賽最高承辦人親自建立最高權限管理員帳號與密碼。設定完成後此精靈將永久關閉。
+        請由競賽最高承辦人親自建立最高權限管理員帳號與密碼。設定完成後將直接寫入雲端，所有評審入口僅會顯示純登入畫面。
       </p>
 
       <form onsubmit="handleInitialSetup(event)" class="space-y-4">
@@ -151,23 +166,25 @@
           <label class="block text-sm font-bold mb-1">再次確認密碼</label>
           <input type="password" id="setup-password-confirm" required minlength="6" placeholder="請再次輸入相同密碼" class="muji-input w-full px-3.5 py-2.5 text-sm" />
         </div>
-        <button type="submit" class="muji-btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-sm mt-2">
-          完成初始化並進入系統
+        <button type="submit" class="muji-btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-sm mt-2 flex items-center justify-center gap-1.5">
+          <i data-lucide="check-circle-2" class="icon-inline"></i>
+          <span>完成初始化並同步至雲端</span>
         </button>
       </form>
 
       <div class="mt-6 pt-5 border-t border-[#E5E0D8] flex items-center justify-between gap-3">
         <span class="text-xs text-[#6E6A63]">已有單機系統備份檔（.json）？</span>
-        <label class="muji-btn-secondary px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-          匯入備份檔還原
+        <label class="muji-btn-secondary px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="upload" class="icon-sm text-[#6E6A63]"></i>
+          <span>匯入備份檔並推上雲端</span>
           <input type="file" accept=".json" onchange="importSystemBackup(event)" class="hidden" />
         </label>
       </div>
     </div>
   </main>
 
-  <!-- 視圖 2：純帳號密碼正式登入入口 -->
-  <main id="view-login" class="hidden flex-1 flex items-center justify-center p-4">
+  <!-- 視圖 2：純帳號密碼正式登入入口（預設首頁，評審開啟網址永遠只看到此區） -->
+  <main id="view-login" class="flex-1 flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-md p-6 sm:p-8">
       <div class="flex items-center gap-2 mb-3">
         <span class="px-2.5 py-0.5 text-xs font-bold rounded bg-[#F7ECE6] text-[#C85A32]">115學年度</span>
@@ -186,13 +203,14 @@
           <label class="block text-sm font-bold mb-1.5">密碼</label>
           <div class="relative">
             <input type="password" id="login-password" required autocomplete="current-password" placeholder="請輸入密碼" class="muji-input w-full px-3.5 py-2.5 pr-10 text-sm" />
-            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6A63] hover:text-[#2B2A27] text-sm" title="顯示或隱藏密碼">
-              👁️
+            <button type="button" onclick="togglePasswordVisibility('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6A63] hover:text-[#2B2A27] flex items-center" title="顯示或隱藏密碼">
+              <i id="login-eye-icon" data-lucide="eye" class="icon-inline"></i>
             </button>
           </div>
         </div>
-        <button type="submit" class="muji-btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-sm mt-2">
-          ➔ 登入系統
+        <button type="submit" id="login-submit-btn" class="muji-btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-sm mt-2 flex items-center justify-center gap-1.5">
+          <i data-lucide="log-in" class="icon-inline"></i>
+          <span>登入系統</span>
         </button>
       </form>
 
@@ -220,12 +238,14 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <div class="lg:col-span-7 muji-card p-4 sm:p-5 flex flex-col">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
-          <button onclick="navigateWork(-1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0">
-            ◀ 上一件
+          <button onclick="navigateWork(-1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1">
+            <i data-lucide="chevron-left" class="icon-sm text-[#2B2A27]"></i>
+            <span>上一件</span>
           </button>
           <select id="judge-work-select" onchange="onJudgeWorkChange()" class="muji-input flex-1 px-3 py-2 text-sm font-bold"></select>
-          <button onclick="navigateWork(1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0">
-            下一件 ▶
+          <button onclick="navigateWork(1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1">
+            <span>下一件</span>
+            <i data-lucide="chevron-right" class="icon-sm text-[#2B2A27]"></i>
           </button>
         </div>
 
@@ -240,11 +260,17 @@
         </div>
 
         <div id="work-mode-hint" class="hidden mb-3 px-3 py-2 rounded-lg bg-[#FDF8EC] border border-[#EAD7A4] text-[11px] text-[#7A5B14] flex flex-wrap items-center justify-between gap-2">
-          <span>💡 若縣網作品設為「僅限評審帳號登入讀取」而無法直接播放，請點右側「並排連動視窗」檢視原網頁。</span>
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="info" class="icon-sm text-[#A67C1E]"></i>
+            <span>若縣網作品設為「僅限評審帳號登入讀取」而無法直接播放，請點右側「並排連動視窗」檢視原網頁。</span>
+          </span>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="switchPlayerEngine('turbowarp')" class="px-2 py-0.5 rounded bg-white border border-[#D4B975] font-bold">引擎1</button>
-            <button type="button" onclick="switchPlayerEngine('forkphorus')" class="px-2 py-0.5 rounded bg-white border border-[#D4B975] font-bold">引擎2</button>
-            <button type="button" onclick="triggerLinkedPopup()" class="px-2 py-0.5 rounded bg-[#7A5B14] text-white font-bold">並排連動視窗</button>
+            <button type="button" onclick="switchPlayerEngine('turbowarp')" class="px-2 py-0.5 rounded bg-white border border-[#D4B975] font-bold hover:bg-[#FAF6EB]">引擎1</button>
+            <button type="button" onclick="switchPlayerEngine('forkphorus')" class="px-2 py-0.5 rounded bg-white border border-[#D4B975] font-bold hover:bg-[#FAF6EB]">引擎2</button>
+            <button type="button" onclick="triggerLinkedPopup()" class="px-2 py-0.5 rounded bg-[#7A5B14] text-white font-bold inline-flex items-center gap-1 hover:opacity-90">
+              <i data-lucide="columns-2" class="w-3 h-3"></i>
+              <span>並排連動視窗</span>
+            </button>
           </div>
         </div>
 
@@ -269,17 +295,22 @@
         <div class="mb-4">
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-sm font-bold text-[#2B2A27]">評審質性評語與建議</label>
-            <button type="button" onclick="insertQuickComment()" class="text-xs text-[#C85A32] hover:underline font-medium">+ 插入常用鼓勵評語</button>
+            <button type="button" onclick="insertQuickComment()" class="text-xs text-[#C85A32] hover:underline font-medium inline-flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>插入常用鼓勵評語</span>
+            </button>
           </div>
           <textarea id="judge-comment-input" rows="4" placeholder="請輸入對本件作品的優點肯定或改進建議..." class="muji-input w-full p-3 text-sm"></textarea>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <button type="button" onclick="saveJudgeScore(false)" class="muji-btn-primary flex-1 py-3 rounded-xl font-bold text-sm shadow-sm">
-            儲存本件評分
+          <button type="button" onclick="saveJudgeScore(false)" class="muji-btn-primary flex-1 py-3 rounded-xl font-bold text-sm shadow-sm inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="check" class="icon-inline"></i>
+            <span>儲存本件評分</span>
           </button>
-          <button type="button" onclick="saveJudgeScore(true)" class="muji-btn-secondary px-4 py-3 rounded-xl font-bold text-sm">
-            儲存並跳下一件 ▶
+          <button type="button" onclick="saveJudgeScore(true)" class="muji-btn-secondary px-4 py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-1">
+            <span>儲存並跳下一件</span>
+            <i data-lucide="chevron-right" class="icon-sm text-[#2B2A27]"></i>
           </button>
         </div>
       </div>
@@ -289,20 +320,25 @@
   <!-- 視圖 4：系統管理員 / 共同管理者後台 -->
   <main id="view-admin" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
     <div class="flex flex-wrap gap-2 mb-5 border-b border-[#E5E0D8] pb-3">
-      <button id="tab-btn-scores" onclick="switchAdminTab('scores')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
-        📊 1. 成績總表與評語匯出
+      <button id="tab-btn-scores" onclick="switchAdminTab('scores')" class="px-4 py-2 rounded-lg text-sm font-bold transition inline-flex items-center gap-1.5">
+        <i data-lucide="bar-chart-3" class="icon-inline"></i>
+        <span>1. 成績總表與評語匯出</span>
       </button>
-      <button id="tab-btn-works" onclick="switchAdminTab('works')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
-        📁 2. 參賽作品管理與分組匯入
+      <button id="tab-btn-works" onclick="switchAdminTab('works')" class="px-4 py-2 rounded-lg text-sm font-bold transition inline-flex items-center gap-1.5">
+        <i data-lucide="folder-kanban" class="icon-inline"></i>
+        <span>2. 參賽作品管理與分組匯入</span>
       </button>
-      <button id="tab-btn-judges" onclick="switchAdminTab('judges')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
-        🧑‍⚖️ 3. 評審帳號與權限維護
+      <button id="tab-btn-judges" onclick="switchAdminTab('judges')" class="px-4 py-2 rounded-lg text-sm font-bold transition inline-flex items-center gap-1.5">
+        <i data-lucide="user-check" class="icon-inline"></i>
+        <span>3. 評審帳號與權限維護</span>
       </button>
-      <button id="tab-btn-coadmins" onclick="switchAdminTab('coadmins')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
-        🛡️ 4. 共同管理者與權限設定
+      <button id="tab-btn-coadmins" onclick="switchAdminTab('coadmins')" class="px-4 py-2 rounded-lg text-sm font-bold transition inline-flex items-center gap-1.5">
+        <i data-lucide="shield-check" class="icon-inline"></i>
+        <span>4. 共同管理者與權限設定</span>
       </button>
-      <button id="tab-btn-backup" onclick="switchAdminTab('backup')" class="px-4 py-2 rounded-lg text-sm font-bold transition">
-        💾 5. 系統單機備份與密碼設定
+      <button id="tab-btn-backup" onclick="switchAdminTab('backup')" class="px-4 py-2 rounded-lg text-sm font-bold transition inline-flex items-center gap-1.5">
+        <i data-lucide="cloud-cog" class="icon-inline"></i>
+        <span>5. 雲端同步備份與密碼設定</span>
       </button>
     </div>
 
@@ -314,9 +350,16 @@
           <select id="admin-score-category" onchange="renderAdminScoreTable()" class="muji-input px-3 py-2 text-sm font-bold text-[#C85A32]"></select>
           <span id="admin-score-summary" class="text-xs text-[#6E6A63]"></span>
         </div>
-        <button onclick="exportScoresCSV()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-sm font-bold shadow-sm">
-          ⬇ 下載本組成績與雙評審評語總表 (CSV)
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="manualReloadFromCloud()" class="muji-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="icon-sm text-[#6E6A63]"></i>
+            <span>重新抓取最新雲端成績</span>
+          </button>
+          <button onclick="exportScoresCSV()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-sm font-bold shadow-sm inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="icon-inline"></i>
+            <span>下載本組成績與雙評審評語總表 (CSV)</span>
+          </button>
+        </div>
       </div>
 
       <div class="muji-card overflow-hidden">
@@ -351,8 +394,9 @@
               目前共 0 件
             </span>
           </div>
-          <div class="text-xs text-[#6E6A63]">
-            💡 上傳 CSV 時，系統將<strong>僅針對左側選定的這個組別</strong>進行匯入，完全不會覆蓋或影響其他組別資料。
+          <div class="text-xs text-[#6E6A63] inline-flex items-center gap-1.5">
+            <i data-lucide="info" class="icon-sm text-[#C85A32]"></i>
+            <span>上傳 CSV 後將<strong>自動同步至 Google 雲端</strong>，且僅針對左側選定的組別匯入，不影響其他組別。</span>
           </div>
         </div>
 
@@ -369,11 +413,13 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button type="button" onclick="downloadWorkTemplateCSV()" class="muji-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-bold">
-              ⬇ 下載 CSV 範本
+            <button type="button" onclick="downloadWorkTemplateCSV()" class="muji-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="icon-sm text-[#6E6A63]"></i>
+              <span>下載 CSV 範本</span>
             </button>
-            <label class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold cursor-pointer shadow-sm">
-              📂 上傳「<span id="upload-btn-cat-label">選定組別</span>」CSV 檔案
+            <label class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold cursor-pointer shadow-sm inline-flex items-center gap-1.5">
+              <i data-lucide="folder-up" class="icon-inline"></i>
+              <span>上傳「<span id="upload-btn-cat-label">選定組別</span>」CSV 檔案</span>
               <input type="file" accept=".csv" onchange="handleImportWorksCSV(event)" class="hidden" />
             </label>
           </div>
@@ -382,8 +428,11 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-4 muji-card p-5">
-          <h3 class="font-bold text-base mb-1">＋ 單筆新增參賽作品</h3>
-          <p class="text-xs text-[#6E6A63] mb-4">將直接新增至目前選定的目標組別</p>
+          <h3 class="font-bold text-base mb-1 flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="icon-inline text-[#C85A32]"></i>
+            <span>單筆新增參賽作品</span>
+          </h3>
+          <p class="text-xs text-[#6E6A63] mb-4">將直接新增至目前選定的目標組別並同步雲端</p>
           <form onsubmit="handleAddSingleWork(event)" class="space-y-3 text-xs">
             <div>
               <label class="block font-bold mb-1">目標參賽組別</label>
@@ -547,19 +596,25 @@
       </div>
     </section>
 
-    <!-- 分頁 5：系統單機備份與密碼設定 -->
+    <!-- 分頁 5：雲端同步備份與密碼設定 -->
     <section id="admin-panel-backup" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
       <div class="muji-card p-5 space-y-4">
-        <h3 class="font-bold text-base">單機資料備份與還原（JSON 授權檔）</h3>
+        <h3 class="font-bold text-base">Google 雲端資料庫同步與本機備份</h3>
         <p class="text-xs text-[#6E6A63] leading-relaxed">
-          建議每次新增評審帳號、匯入參賽作品或完成階段性評分後，下載一份完整系統備份檔保存。若更換電腦操作，直接匯入該檔案即可完整還原。
+          所有在網頁後台匯入的 CSV 作品、新增的評審帳號與評審給分，皆會自動同步寫入您綁定的 Google 雲端試算表。若您先前已在單機瀏覽器匯入過作品，可點下方按鈕一鍵將本機資料推送至雲端，無須重新匯入 CSV。
         </p>
-        <div class="flex flex-wrap gap-3 pt-2">
-          <button type="button" onclick="exportSystemBackup()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs font-bold shadow-sm">
-            ⬇ 下載完整系統備份檔 (.json)
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" onclick="pushLocalCacheToCloud()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
+            <i data-lucide="cloud-upload" class="icon-sm"></i>
+            <span>將本機既有資料一鍵同步上傳至 Google 雲端</span>
           </button>
-          <label class="muji-btn-secondary px-4 py-2.5 rounded-lg text-xs font-bold cursor-pointer">
-            ⬆ 匯入系統備份檔還原
+          <button type="button" onclick="exportSystemBackup()" class="muji-btn-secondary px-4 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="icon-sm text-[#6E6A63]"></i>
+            <span>下載離線備份檔 (.json)</span>
+          </button>
+          <label class="muji-btn-secondary px-4 py-2.5 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+            <i data-lucide="upload" class="icon-sm text-[#6E6A63]"></i>
+            <span>匯入備份檔還原至雲端</span>
             <input type="file" accept=".json" onchange="importSystemBackup(event)" class="hidden" />
           </label>
         </div>
@@ -581,8 +636,8 @@
   <!-- 置中高對比彈出式確認提醒視窗 -->
   <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-sm p-6 text-center shadow-xl">
-      <div id="modal-icon" class="w-12 h-12 rounded-full bg-[#EBF3ED] text-[#4F7759] flex items-center justify-center mx-auto mb-3 text-2xl font-bold">
-        ✓
+      <div id="modal-icon" class="w-12 h-12 rounded-full bg-[#EBF3ED] text-[#4F7759] flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="check" class="w-6 h-6"></i>
       </div>
       <h4 id="modal-title" class="text-lg font-bold text-[#2B2A27] mb-1.5">操作完成</h4>
       <p id="modal-message" class="text-sm text-[#6E6A63] mb-5"></p>
@@ -593,6 +648,12 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 【重要設定】請將您部署 Google Apps Script 取得的網頁應用程式網址貼在下方引號內：
+    // 範例：const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx.../exec";
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "";
+
     const CATEGORIES = [
       "國小 Scratch 動畫公開組",
       "國小 Scratch 動畫挑戰組",
@@ -602,6 +663,12 @@
       "國中 APP 遊戲組",
       "國中 APP 生活應用組"
     ];
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
 
     function getRubricByCategory(cat) {
       if (cat === "國中 APP 遊戲組") {
@@ -651,36 +718,109 @@
     let activeAdminTab = "scores";
     let currentJudgeCategory = "";
     let currentJudgeWorkId = "";
-    let playerEngine = "turbowarp"; // 預設使用內嵌式 Scratch 獨立播放器
+    let playerEngine = "turbowarp";
     let linkedWorkPopup = null;
 
-    function loadState() {
+    function setCloudLoading(isLoading, msg) {
+      const bar = document.getElementById("cloud-loading-bar");
+      if (!bar) return;
+      if (msg) bar.textContent = msg;
+      bar.classList.toggle("hidden", !isLoading);
+    }
+
+    function updateCloudBadge(statusText, isOk = true) {
+      const pill = document.getElementById("cloud-status-pill");
+      const dot = document.getElementById("cloud-dot");
+      const txt = document.getElementById("cloud-status-text");
+      if (!pill) return;
+      pill.classList.remove("hidden");
+      txt.textContent = statusText;
+      dot.className = isOk ? "w-2 h-2 rounded-full bg-[#4F7759]" : "w-2 h-2 rounded-full bg-[#C85A32]";
+    }
+
+    function loadLocalCache() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           appState = Object.assign(appState, parsed);
-          let fixed = false;
-          appState.works.forEach(w => {
-            const expectedType = w.category.includes("APP") ? "APP" : "SCRATCH";
-            if (w.type !== expectedType) {
-              w.type = expectedType;
-              fixed = true;
-            }
-          });
-          if (fixed) saveState();
         }
       } catch (e) {
-        console.error("讀取系統資料失敗", e);
+        console.error("讀取本機快取失敗", e);
       }
     }
 
-    function saveState() {
+    function saveLocalCache() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
-        console.error("儲存系統資料失敗", e);
+        console.error("寫入本機快取失敗", e);
       }
+    }
+
+    async function loadStateFromCloud() {
+      loadLocalCache();
+      if (!GOOGLE_SCRIPT_URL) {
+        updateCloudBadge("尚未綁定雲端網址", false);
+        return;
+      }
+      setCloudLoading(true, "正在從 Google 雲端載入最新競賽資料...");
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=load&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.status === "ok" && data.state) {
+          appState = Object.assign(appState, data.state);
+          saveLocalCache();
+          updateCloudBadge("Google 雲端已同步", true);
+        } else {
+          updateCloudBadge("雲端尚無資料", false);
+        }
+      } catch (err) {
+        console.error("讀取 Google 雲端失敗", err);
+        updateCloudBadge("雲端連線異常（使用快取）", false);
+      } finally {
+        setCloudLoading(false);
+      }
+    }
+
+    async function saveState() {
+      saveLocalCache();
+      if (!GOOGLE_SCRIPT_URL) return;
+      setCloudLoading(true, "正在同步儲存至 Google 雲端...");
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "save", state: appState })
+        });
+        const data = await res.json();
+        if (data && data.status === "ok") {
+          updateCloudBadge("Google 雲端已同步", true);
+        } else {
+          updateCloudBadge("雲端寫入異常", false);
+        }
+      } catch (err) {
+        console.error("寫入 Google 雲端失敗", err);
+        updateCloudBadge("雲端同步失敗", false);
+      } finally {
+        setCloudLoading(false);
+      }
+    }
+
+    async function pushLocalCacheToCloud() {
+      if (!GOOGLE_SCRIPT_URL) {
+        showModal("尚未設定雲端網址", "請先在 index.html 程式碼第 493 行的 GOOGLE_SCRIPT_URL 填入您的 Google Apps Script 網址。", true);
+        return;
+      }
+      loadLocalCache();
+      await saveState();
+      showModal("雲端同步完成", `已將本機既有之 ${appState.works.length} 件作品與 ${appState.judges.length} 位評審資料完整同步至 Google 雲端！`);
+    }
+
+    async function manualReloadFromCloud() {
+      await loadStateFromCloud();
+      renderAdminScoreTable();
+      showModal("已更新雲端資料", "已從 Google 雲端抓回所有評審最新打分與評語紀錄。");
     }
 
     function showModal(title, message, isWarning = false) {
@@ -689,13 +829,14 @@
       document.getElementById("modal-title").textContent = title;
       document.getElementById("modal-message").textContent = message;
       if (isWarning) {
-        icon.textContent = "!";
-        icon.className = "w-12 h-12 rounded-full bg-[#FDF3E7] text-[#C85A32] flex items-center justify-center mx-auto mb-3 text-2xl font-bold";
+        icon.innerHTML = `<i data-lucide="alert-circle" class="w-6 h-6"></i>`;
+        icon.className = "w-12 h-12 rounded-full bg-[#FDF3E7] text-[#C85A32] flex items-center justify-center mx-auto mb-3";
       } else {
-        icon.textContent = "✓";
-        icon.className = "w-12 h-12 rounded-full bg-[#EBF3ED] text-[#4F7759] flex items-center justify-center mx-auto mb-3 text-2xl font-bold";
+        icon.innerHTML = `<i data-lucide="check" class="w-6 h-6"></i>`;
+        icon.className = "w-12 h-12 rounded-full bg-[#EBF3ED] text-[#4F7759] flex items-center justify-center mx-auto mb-3";
       }
       modal.classList.remove("hidden");
+      refreshIcons();
     }
 
     function closeFeedbackModal() {
@@ -715,7 +856,14 @@
 
     function togglePasswordVisibility(inputId) {
       const inp = document.getElementById(inputId);
-      if (inp) inp.type = inp.type === "password" ? "text" : "password";
+      const eyeIcon = document.getElementById("login-eye-icon");
+      if (!inp) return;
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      if (eyeIcon) {
+        eyeIcon.setAttribute("data-lucide", isHidden ? "eye-off" : "eye");
+        refreshIcons();
+      }
     }
 
     function toggleAdminDropdown(forceState) {
@@ -748,13 +896,19 @@
       viewAdmin.classList.add("hidden");
       topNavbar.classList.add("hidden");
 
-      if (!appState.superAdmin) {
+      // 安全性防護：一般入口永遠只顯示純登入畫面！只有網址明確帶有 ?init=1 且系統尚未設定最高管理員時才允許初始化
+      const urlParams = new URLSearchParams(window.location.search);
+      const isInitMode = urlParams.get("init") === "1";
+
+      if (!appState.superAdmin && isInitMode) {
         viewSetup.classList.remove("hidden");
+        refreshIcons();
         return;
       }
 
       if (!currentUser) {
         viewLogin.classList.remove("hidden");
+        refreshIcons();
         return;
       }
 
@@ -773,9 +927,10 @@
         viewAdmin.classList.remove("hidden");
         initAdminWorkspace();
       }
+      refreshIcons();
     }
 
-    function handleInitialSetup(e) {
+    async function handleInitialSetup(e) {
       e.preventDefault();
       const name = document.getElementById("setup-name").value.trim();
       const username = document.getElementById("setup-username").value.trim();
@@ -788,14 +943,25 @@
       }
 
       appState.superAdmin = { name, username, password: pw };
-      saveState();
+      await saveState();
+      // 移除網址列的 ?init=1 參數
+      window.history.replaceState({}, document.title, window.location.pathname);
       currentUser = { role: "super", data: appState.superAdmin };
       renderRoute();
-      showModal("系統初始化完成", "最高管理員帳號已建立！建議您先至「5. 系統單機備份」下載一份備份檔保存。");
+      showModal("系統初始化完成", "最高管理員帳號已建立並同步至雲端！一般評審開啟網址只會看到純登入畫面。");
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
+      const btn = document.getElementById("login-submit-btn");
+      btn.disabled = true;
+
+      // 登入前確保與雲端同步最新帳密清單
+      if (GOOGLE_SCRIPT_URL) {
+        await loadStateFromCloud();
+      }
+      btn.disabled = false;
+
       const u = document.getElementById("login-username").value.trim();
       const p = document.getElementById("login-password").value;
 
@@ -819,7 +985,11 @@
         return;
       }
 
-      showModal("登入失敗", "帳號或密碼錯誤，請重新輸入或聯繫縣市競賽承辦單位。", true);
+      if (!appState.superAdmin) {
+        showModal("系統尚未完成雲端初始化", "若您是競賽最高承辦人，請在網址後方加上 ?init=1 進行首次初始化或將本機備份推上雲端。", true);
+      } else {
+        showModal("登入失敗", "帳號或密碼錯誤，請重新輸入或聯繫縣市競賽承辦單位。", true);
+      }
     }
 
     function logout() {
@@ -866,7 +1036,7 @@
 
       workSelect.innerHTML = catWorks.map(w => {
         const isDone = appState.scores[w.id] && appState.scores[w.id][judgeId];
-        const statusMark = isDone ? "✅ [已評]" : "⬜ [未評]";
+        const statusMark = isDone ? "● [已評]" : "○ [未評]";
         return `<option value="${w.id}">${statusMark} ${w.team} - ${w.title}</option>`;
       }).join("");
 
@@ -914,7 +1084,6 @@
       const projectMatch = url.match(/\/projects\/(\d+)/);
       if (projectMatch) {
         const projectId = projectMatch[1];
-        // 使用內嵌式獨立 Scratch 播放器直接載入專案檔案，繞過 s300.ilc.edu.tw 的 X-Frame-Options 阻擋
         const projectJsonUrl = encodeURIComponent(`https://s300.ilc.edu.tw/projects/${projectId}/get`);
         if (playerEngine === "forkphorus") {
           return `https://forkphorus.github.io/embed.html?id=${projectId}&project_url=${projectJsonUrl}&auto-start=false`;
@@ -939,6 +1108,7 @@
         modeHint.classList.add("hidden");
         previewContainer.innerHTML = `<p class="text-sm text-[#6E6A63]">本組別目前尚無參賽作品</p>`;
         renderRubricSliders(null);
+        refreshIcons();
         return;
       }
 
@@ -949,14 +1119,17 @@
       modeHint.classList.toggle("hidden", isAbsent);
 
       if (isAbsent) {
-        extLinks.innerHTML = `<span class="px-2 py-0.5 rounded bg-gray-200 text-gray-700 font-bold">缺繳狀態</span>`;
+        extLinks.innerHTML = `<span class="px-2 py-0.5 rounded bg-[#EFECE6] text-[#6E6A63] font-bold">缺繳狀態</span>`;
         previewContainer.innerHTML = `
           <div class="text-center p-6 max-w-md">
-            <div class="w-14 h-14 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center mx-auto mb-3 text-2xl font-bold">!</div>
+            <div class="w-12 h-12 rounded-full bg-[#EFECE6] text-[#6E6A63] flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="file-x-2" class="w-6 h-6"></i>
+            </div>
             <h4 class="text-lg font-bold text-[#2B2A27] mb-1">本隊伍未上傳作品（缺繳）</h4>
             <p class="text-xs text-[#6E6A63] mb-4">此編號保留連號紀錄，無須檢視作品內容，可直接標記缺繳 0 分並進入下一件。</p>
-            <button type="button" onclick="markAbsentZeroAndNext()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs font-bold shadow-sm">
-              一鍵標記缺繳 0 分並跳下一件 ▶
+            <button type="button" onclick="markAbsentZeroAndNext()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
+              <span>一鍵標記缺繳 0 分並跳下一件</span>
+              <i data-lucide="chevron-right" class="icon-sm"></i>
             </button>
           </div>
         `;
@@ -966,8 +1139,9 @@
         }
 
         extLinks.innerHTML = `
-          <a href="${work.url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-white border border-[#D6CFC3] hover:border-[#C85A32] text-[#2B2A27] font-bold">
-            ↗ 新分頁開啟原作品頁
+          <a href="${work.url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-white border border-[#D6CFC3] hover:border-[#C85A32] text-[#2B2A27] font-bold inline-flex items-center gap-1">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#6E6A63]"></i>
+            <span>新分頁開啟原作品頁</span>
           </a>
         `;
 
@@ -978,6 +1152,7 @@
       }
 
       renderRubricSliders(work);
+      refreshIcons();
     }
 
     function renderRubricSliders(work) {
@@ -1050,7 +1225,7 @@
       ta.value = ta.value ? `${ta.value}\n${sample}` : sample;
     }
 
-    function saveJudgeScore(goNext) {
+    async function saveJudgeScore(goNext) {
       if (!currentJudgeWorkId) return;
       const c1 = parseInt(document.getElementById("num-c1").value || 0, 10);
       const c2 = parseInt(document.getElementById("num-c2").value || 0, 10);
@@ -1065,17 +1240,17 @@
       appState.scores[currentJudgeWorkId][currentUser.data.id] = {
         c1, c2, c3, c4, total, comment, updatedAt: new Date().toISOString()
       };
-      saveState();
+      await saveState();
 
       onJudgeCategoryChange();
       if (goNext) {
         navigateWork(1);
       } else {
-        showModal("評分已儲存", `本件作品總分 ${total} 分與評語已成功寫入系統。`);
+        showModal("評分已同步雲端", `本件作品總分 ${total} 分與評語已成功寫入雲端資料庫。`);
       }
     }
 
-    function markAbsentZeroAndNext() {
+    async function markAbsentZeroAndNext() {
       if (!currentJudgeWorkId) return;
       ["c1", "c2", "c3", "c4"].forEach(k => {
         const s = document.getElementById("slider-" + k);
@@ -1085,7 +1260,7 @@
       });
       document.getElementById("judge-comment-input").value = "【缺繳】未上傳作品。";
       recalcJudgeTotal();
-      saveJudgeScore(true);
+      await saveJudgeScore(true);
     }
 
     function getAllowedAdminCategories() {
@@ -1156,8 +1331,8 @@
         if (panel) panel.classList.toggle("hidden", !isActive);
         if (btn) {
           btn.className = isActive
-            ? "px-4 py-2 rounded-lg text-sm font-bold bg-[#C85A32] text-white shadow-sm transition"
-            : "px-4 py-2 rounded-lg text-sm font-bold bg-white border border-[#E5E0D8] text-[#2B2A27] hover:bg-[#FAF9F6] transition";
+            ? "px-4 py-2 rounded-lg text-sm font-bold bg-[#C85A32] text-white shadow-sm transition inline-flex items-center gap-1.5"
+            : "px-4 py-2 rounded-lg text-sm font-bold bg-white border border-[#E5E0D8] text-[#2B2A27] hover:bg-[#FAF9F6] transition inline-flex items-center gap-1.5";
         }
       });
 
@@ -1165,6 +1340,7 @@
       if (tabName === "works") onTargetWorkCategoryChange();
       if (tabName === "judges") renderAdminJudgesTable();
       if (tabName === "coadmins") renderCoAdminsTable();
+      refreshIcons();
     }
 
     function calculateWorkScoreSummary(work) {
@@ -1342,7 +1518,7 @@
       }
 
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = async function(evt) {
         const cleanText = evt.target.result.replace(/^\uFEFF/, "");
         const rows = parseCSVRows(cleanText);
         if (rows.length <= 1) {
@@ -1387,16 +1563,16 @@
           appState.works = appState.works.filter(w => w.category !== targetCat);
         }
         appState.works.push(...importedWorks);
-        saveState();
+        await saveState();
 
         onTargetWorkCategoryChange();
         e.target.value = "";
-        showModal("分組匯入完成", `已成功將 ${importedWorks.length} 件作品匯入至「${targetCat}」（其他組別資料完整保留）！`);
+        showModal("分組匯入並同步完成", `已成功將 ${importedWorks.length} 件作品匯入至「${targetCat}」並自動同步至 Google 雲端！`);
       };
       reader.readAsText(file, "UTF-8");
     }
 
-    function handleAddSingleWork(e) {
+    async function handleAddSingleWork(e) {
       e.preventDefault();
       const category = document.getElementById("admin-target-work-category").value;
       const team = document.getElementById("single-work-team").value.trim();
@@ -1408,13 +1584,13 @@
         id: "w_" + Date.now(),
         category, team, title, type, url, ccPenalty: false
       });
-      saveState();
+      await saveState();
 
       document.getElementById("single-work-team").value = "";
       document.getElementById("single-work-title").value = "";
       document.getElementById("single-work-url").value = "";
       onTargetWorkCategoryChange();
-      showModal("已新增作品", `「${team} - ${title}」已新增至 ${category}。`);
+      showModal("已新增並同步雲端", `「${team} - ${title}」已新增至 ${category} 並同步至雲端。`);
     }
 
     function renderAdminWorksTable() {
@@ -1436,7 +1612,7 @@
             <td class="py-2.5 px-3 font-medium">${w.title}</td>
             <td class="py-2.5 px-3 text-xs">${w.type}</td>
             <td class="py-2.5 px-3 text-xs">
-              ${w.url ? `<a href="${w.url}" target="_blank" rel="noopener" class="text-[#C85A32] hover:underline">開啟連結 ↗</a>` : '<span class="text-gray-400">無網址</span>'}
+              ${w.url ? `<a href="${w.url}" target="_blank" rel="noopener" class="text-[#C85A32] hover:underline inline-flex items-center gap-1"><span>開啟連結</span><i data-lucide="external-link" class="w-3 h-3"></i></a>` : '<span class="text-gray-400">無網址</span>'}
             </td>
             <td class="py-2.5 px-3 text-center">
               <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
@@ -1450,24 +1626,25 @@
           </tr>
         `;
       }).join("");
+      refreshIcons();
     }
 
-    function toggleWorkCCPenalty(workId, checked) {
+    async function toggleWorkCCPenalty(workId, checked) {
       const w = appState.works.find(item => item.id === workId);
       if (w) {
         w.ccPenalty = checked;
-        saveState();
+        await saveState();
       }
     }
 
-    function deleteWork(workId) {
+    async function deleteWork(workId) {
       const w = appState.works.find(item => item.id === workId);
       if (!w) return;
       appState.works = appState.works.filter(item => item.id !== workId);
       delete appState.scores[workId];
-      saveState();
+      await saveState();
       onTargetWorkCategoryChange();
-      showModal("已刪除作品", `作品「${w.team} - ${w.title}」已從清單移除。`);
+      showModal("已刪除並同步", `作品「${w.team} - ${w.title}」已從清單移除。`);
     }
 
     function renderAdminJudgesTable() {
@@ -1498,7 +1675,7 @@
       `).join("");
     }
 
-    function handleSaveJudge(e) {
+    async function handleSaveJudge(e) {
       e.preventDefault();
       const editId = document.getElementById("edit-judge-id").value;
       const name = document.getElementById("judge-input-name").value.trim();
@@ -1526,10 +1703,10 @@
         if (idx !== -1) {
           appState.judges[idx] = { id: editId, name, username, password, categories: checkedCats };
         }
-        saveState();
+        await saveState();
         resetJudgeForm();
         renderAdminJudgesTable();
-        showModal("已修改完成", `評審委員「${name}」的帳號與組別權限已更新。`);
+        showModal("已修改並同步雲端", `評審委員「${name}」的帳號與組別權限已更新。`);
       } else {
         appState.judges.push({
           id: "j_" + Date.now(),
@@ -1538,10 +1715,10 @@
           password,
           categories: checkedCats
         });
-        saveState();
+        await saveState();
         resetJudgeForm();
         renderAdminJudgesTable();
-        showModal("已新增完成", `評審委員「${name}」（帳號：${username}）已成功新增至清冊！`);
+        showModal("已新增並同步雲端", `評審委員「${name}」（帳號：${username}）已新增，評審現在即可用手機或電腦登入！`);
       }
     }
 
@@ -1568,13 +1745,13 @@
       document.getElementById("cancel-edit-judge-btn").classList.add("hidden");
     }
 
-    function deleteJudge(id) {
+    async function deleteJudge(id) {
       const j = appState.judges.find(item => item.id === id);
       if (!j) return;
       appState.judges = appState.judges.filter(item => item.id !== id);
-      saveState();
+      await saveState();
       renderAdminJudgesTable();
-      showModal("已刪除完成", `評審委員「${j.name}」的帳號已從系統移除。`);
+      showModal("已刪除並同步", `評審委員「${j.name}」的帳號已從系統移除。`);
     }
 
     function renderCoAdminsTable() {
@@ -1606,7 +1783,7 @@
       }).join("");
     }
 
-    function handleAddCoAdmin(e) {
+    async function handleAddCoAdmin(e) {
       e.preventDefault();
       const name = document.getElementById("coadmin-name").value.trim();
       const username = document.getElementById("coadmin-username").value.trim();
@@ -1637,20 +1814,20 @@
         id: "co_" + Date.now(),
         name, username, password, permissions, categories
       });
-      saveState();
+      await saveState();
 
       document.getElementById("coadmin-name").value = "";
       document.getElementById("coadmin-username").value = "";
       document.getElementById("coadmin-password").value = "";
       renderCoAdminsTable();
-      showModal("已新增共同管理者", `共同管理者「${name}」已建立並套用指定權限。`);
+      showModal("已新增共同管理者", `共同管理者「${name}」已建立並同步至雲端。`);
     }
 
-    function deleteCoAdmin(id) {
+    async function deleteCoAdmin(id) {
       const c = appState.coAdmins.find(item => item.id === id);
       if (!c) return;
       appState.coAdmins = appState.coAdmins.filter(item => item.id !== id);
-      saveState();
+      await saveState();
       renderCoAdminsTable();
       showModal("已刪除完成", `共同管理者「${c.name}」的權限已移除。`);
     }
@@ -1660,7 +1837,7 @@
       const a = document.createElement("a");
       const dateStr = new Date().toISOString().slice(0, 10);
       a.href = URL.createObjectURL(blob);
-      a.download = `115宜蘭縣資訊科技競賽評審系統_單機備份_${dateStr}.json`;
+      a.download = `115宜蘭縣資訊科技競賽評審系統_備份_${dateStr}.json`;
       a.click();
     }
 
@@ -1668,7 +1845,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = async function(evt) {
         try {
           const parsed = JSON.parse(evt.target.result);
           if (!parsed.superAdmin) {
@@ -1676,10 +1853,11 @@
             return;
           }
           appState = parsed;
-          saveState();
+          await saveState();
+          window.history.replaceState({}, document.title, window.location.pathname);
           currentUser = null;
           renderRoute();
-          showModal("系統備份已還原", "所有管理員設定、評審帳號、參賽作品與評分紀錄已完整載入，請登入系統。");
+          showModal("備份已還原並同步雲端", "所有管理員設定、評審帳號、參賽作品與評分紀錄已完整推上 Google 雲端，請登入系統。");
         } catch (err) {
           showModal("匯入失敗", "無法解析備份檔案，請確認選擇正確的 .json 備份檔。", true);
         }
@@ -1688,19 +1866,20 @@
       reader.readAsText(file, "UTF-8");
     }
 
-    function handleChangeSuperPassword(e) {
+    async function handleChangeSuperPassword(e) {
       e.preventDefault();
       if (currentUser.role !== "super") return;
       const newPw = document.getElementById("new-super-password").value;
       appState.superAdmin.password = newPw;
-      saveState();
+      await saveState();
       document.getElementById("new-super-password").value = "";
-      showModal("密碼已更新", "最高管理員登入密碼已修改完成，建議重新下載一份單機備份檔保存。");
+      showModal("密碼已更新", "最高管理員登入密碼已修改並同步至 Google 雲端。");
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      loadState();
+    window.addEventListener("DOMContentLoaded", async () => {
+      await loadStateFromCloud();
       renderRoute();
+      refreshIcons();
     });
   </script>
 </body>
