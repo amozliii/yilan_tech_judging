@@ -62,6 +62,26 @@
       border: 2px solid #FFFFFF;
       box-shadow: 0 1px 4px rgba(0,0,0,0.25);
     }
+    .stepper-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background-color: #FFFFFF;
+      border: 1px solid #D6CFC3;
+      color: #2B2A27;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+    .stepper-btn:hover {
+      border-color: #C85A32;
+      color: #C85A32;
+      background-color: #FFF7F4;
+    }
+    .stepper-btn:active { transform: scale(0.95); }
     .score-cell { white-space: nowrap; }
     .icon-inline { width: 15px; height: 15px; stroke-width: 1.85; flex-shrink: 0; }
     .icon-sm { width: 14px; height: 14px; stroke-width: 1.85; flex-shrink: 0; }
@@ -183,7 +203,7 @@
     </div>
   </main>
 
-  <!-- 視圖 2：純帳號密碼正式登入入口（預設首頁，評審開啟網址永遠只看到此區） -->
+  <!-- 視圖 2：純帳號密碼正式登入入口（預設首頁） -->
   <main id="view-login" class="flex-1 flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-md p-6 sm:p-8">
       <div class="flex items-center gap-2 mb-3">
@@ -220,7 +240,7 @@
     </div>
   </main>
 
-  <!-- 視圖 3：評審委員雙欄工作台（手動觸發並排連動視窗模式，不主動彈窗） -->
+  <!-- 視圖 3：評審委員雙欄工作台（純新分頁開啟模式＋顯示競賽帳號＋給分加減按鈕） -->
   <main id="view-judge" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
     <div class="muji-card p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="flex flex-wrap items-center gap-3">
@@ -236,7 +256,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- 左側：作品切換與手動開啟作品控制面板 -->
+      <!-- 左側：作品切換與新分頁檢視卡片 -->
       <div class="lg:col-span-6 muji-card p-4 sm:p-5 flex flex-col">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
           <button onclick="navigateWork(-1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1">
@@ -251,20 +271,23 @@
         </div>
 
         <div id="work-info-bar" class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div>
-            <span class="text-[#6E6A63]">隊伍編號：</span>
-            <strong id="work-team-label" class="text-[#2B2A27] mr-3"></strong>
-            <span class="text-[#6E6A63]">作品名稱：</span>
-            <strong id="work-title-label" class="text-[#2B2A27]"></strong>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <div><span class="text-[#6E6A63]">隊伍編號：</span><strong id="work-team-label" class="text-[#2B2A27]"></strong></div>
+            <div><span class="text-[#6E6A63]">作品名稱：</span><strong id="work-title-label" class="text-[#2B2A27]"></strong></div>
+            <div id="work-account-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EBF3ED] text-[#4F7759] font-bold">
+              <i data-lucide="user" class="w-3 h-3"></i>
+              <span>競賽帳號：</span>
+              <span id="work-account-label" class="font-mono"></span>
+            </div>
           </div>
           <div id="work-external-links" class="flex items-center gap-1.5 flex-wrap"></div>
         </div>
 
-        <!-- 作品檢視控制面板 -->
+        <!-- 簡潔作品開啟面板 -->
         <div id="work-linked-panel" class="rounded-xl border border-[#E5E0D8] bg-[#FAF9F6] p-6 sm:p-8 flex flex-col items-center justify-center text-center min-h-[340px]"></div>
       </div>
 
-      <!-- 右側：動態評分指標與質性評語 -->
+      <!-- 右側：動態評分指標（含 - / + 按鈕）與質性評語 -->
       <div class="lg:col-span-6 muji-card p-4 sm:p-5">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E5E0D8]">
           <div>
@@ -356,6 +379,7 @@
             <thead>
               <tr class="bg-[#FAF9F6] border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
                 <th class="py-3 px-4 font-bold">隊伍編號</th>
+                <th class="py-3 px-4 font-bold">競賽帳號</th>
                 <th class="py-3 px-4 font-bold">繳交作品</th>
                 <th class="py-3 px-4 font-bold score-cell">評審 A 分數</th>
                 <th class="py-3 px-4 font-bold score-cell">評審 B 分數</th>
@@ -384,7 +408,7 @@
           </div>
           <div class="text-xs text-[#6E6A63] inline-flex items-center gap-1.5">
             <i data-lucide="info" class="icon-sm text-[#C85A32]"></i>
-            <span>上傳 CSV 後將<strong>自動同步至 Google 雲端</strong>，且僅針對左側選定的組別匯入，不影響其他組別。</span>
+            <span>支援於 CSV 加入「<strong>競賽帳號</strong>」欄位，匯入後評審畫面將直接顯示。</span>
           </div>
         </div>
 
@@ -392,7 +416,7 @@
           <div class="space-y-2">
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-0.5 rounded bg-[#EFECE6] text-[#2B2A27] text-xs font-bold">步驟 2：匯入該組作品 CSV</span>
-              <span class="text-xs text-[#6E6A63]">支援縣網擷取清單（4 欄）或標準清單（5 欄），皆自動歸入上方選定組別</span>
+              <span class="text-xs text-[#6E6A63]">請先下載最新範本對齊欄位（隊伍編號、繳交作品、競賽帳號、作品類型、作品網址）</span>
             </div>
             <label class="flex items-center gap-2 text-xs font-bold text-[#2B2A27] cursor-pointer pt-1">
               <input type="checkbox" id="csv-overwrite-checkbox" checked class="rounded text-[#C85A32]" />
@@ -403,7 +427,7 @@
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <button type="button" onclick="downloadWorkTemplateCSV()" class="muji-btn-secondary px-3.5 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5">
               <i data-lucide="file-spreadsheet" class="icon-sm text-[#6E6A63]"></i>
-              <span>下載 CSV 範本</span>
+              <span>下載 CSV 範本（含競賽帳號欄）</span>
             </button>
             <label class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold cursor-pointer shadow-sm inline-flex items-center gap-1.5">
               <i data-lucide="folder-up" class="icon-inline"></i>
@@ -440,12 +464,16 @@
               </div>
             </div>
             <div>
+              <label class="block font-bold mb-1">競賽帳號（選填）</label>
+              <input type="text" id="single-work-account" placeholder="例如：hymm001" class="muji-input w-full px-3 py-2 font-mono" />
+            </div>
+            <div>
               <label class="block font-bold mb-1">繳交作品名稱 *</label>
               <input type="text" id="single-work-title" required placeholder="例如：智慧找零機器人" class="muji-input w-full px-3 py-2" />
             </div>
             <div>
               <label class="block font-bold mb-1">作品網址（缺繳可留空）</label>
-              <input type="url" id="single-work-url" placeholder="https://s300.ilc.edu.tw/curriculum/api/visitWork?workId=..." class="muji-input w-full px-3 py-2" />
+              <input type="url" id="single-work-url" placeholder="https://s300.ilc.edu.tw/projects/..." class="muji-input w-full px-3 py-2" />
             </div>
             <button type="submit" class="muji-btn-primary w-full py-2.5 rounded-lg font-bold text-xs shadow-sm mt-1">
               新增至本組作品庫
@@ -465,8 +493,8 @@
               <thead class="sticky top-0 bg-[#FAF9F6] z-10">
                 <tr class="border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
                   <th class="py-2.5 px-3 font-bold">隊伍編號</th>
+                  <th class="py-2.5 px-3 font-bold">競賽帳號</th>
                   <th class="py-2.5 px-3 font-bold">繳交作品</th>
-                  <th class="py-2.5 px-3 font-bold">類型</th>
                   <th class="py-2.5 px-3 font-bold">作品連結</th>
                   <th class="py-2.5 px-3 font-bold text-center">形式審查（創用 CC）</th>
                   <th class="py-2.5 px-3 font-bold text-right">操作</th>
@@ -589,7 +617,7 @@
       <div class="muji-card p-5 space-y-4">
         <h3 class="font-bold text-base">Google 雲端資料庫同步與本機備份</h3>
         <p class="text-xs text-[#6E6A63] leading-relaxed">
-          所有在網頁後台匯入的 CSV 作品、新增的評審帳號與評審給分，皆會自動同步寫入您綁定的 Google 雲端試算表。若您先前已在單機瀏覽器匯入過作品，可點下方按鈕一鍵將本機資料推送至雲端，無須重新匯入 CSV。
+          所有在網頁後台匯入的 CSV 作品、新增的評審帳號與評審給分，皆會自動同步寫入您綁定的 Google 雲端試算表。若您先前已在單機瀏覽器匯入過作品，可點下方按鈕一鍵將本機資料推送至雲端。
         </p>
         <div class="flex flex-wrap gap-2.5 pt-1">
           <button type="button" onclick="pushLocalCacheToCloud()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
@@ -636,9 +664,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 【已綁定】您的 Google Apps Script 雲端資料庫網頁應用程式網址：
-    // =========================================================================
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXD8q6qcIcBoyeKWW3VMF4yyq2QLTCFv2RPPBP8KhvNfvzGqF7TWfxqLuSKG68RY3F/exec";
 
     const CATEGORIES = [
@@ -705,8 +730,6 @@
     let activeAdminTab = "scores";
     let currentJudgeCategory = "";
     let currentJudgeWorkId = "";
-    let linkedWorkPopup = null;
-    let popupBlocked = false;
 
     function setCloudLoading(isLoading, msg) {
       const bar = document.getElementById("cloud-loading-bar");
@@ -978,10 +1001,6 @@
 
     function logout() {
       currentUser = null;
-      if (linkedWorkPopup && !linkedWorkPopup.closed) {
-        linkedWorkPopup.close();
-      }
-      linkedWorkPopup = null;
       document.getElementById("login-username").value = "";
       document.getElementById("login-password").value = "";
       renderRoute();
@@ -997,11 +1016,10 @@
       catSelect.innerHTML = finalCats.map(c => `<option value="${c}">${c}</option>`).join("");
       currentJudgeCategory = finalCats[0];
       catSelect.value = currentJudgeCategory;
-      // 登入後不自動彈出外部視窗，先顯示評比畫面
-      onJudgeCategoryChange(false);
+      onJudgeCategoryChange();
     }
 
-    function onJudgeCategoryChange(autoLaunch = false) {
+    function onJudgeCategoryChange() {
       currentJudgeCategory = document.getElementById("judge-category-select").value;
       const rubric = getRubricByCategory(currentJudgeCategory);
       document.getElementById("judge-rubric-badge").textContent = rubric.label;
@@ -1019,27 +1037,27 @@
       if (catWorks.length === 0) {
         workSelect.innerHTML = `<option value="">（本組目前尚無匯入作品）</option>`;
         currentJudgeWorkId = "";
-        renderJudgeWorkDetail(false);
+        renderJudgeWorkDetail();
         return;
       }
 
       workSelect.innerHTML = catWorks.map(w => {
         const isDone = appState.scores[w.id] && appState.scores[w.id][judgeId];
         const statusMark = isDone ? "● [已評]" : "○ [未評]";
-        return `<option value="${w.id}">${statusMark} ${w.team} - ${w.title}</option>`;
+        const accSuffix = w.account ? ` (${w.account})` : "";
+        return `<option value="${w.id}">${statusMark} ${w.team}${accSuffix} - ${w.title}</option>`;
       }).join("");
 
       if (!catWorks.some(w => w.id === currentJudgeWorkId)) {
         currentJudgeWorkId = catWorks[0].id;
       }
       workSelect.value = currentJudgeWorkId;
-      renderJudgeWorkDetail(autoLaunch);
+      renderJudgeWorkDetail();
     }
 
     function onJudgeWorkChange() {
       currentJudgeWorkId = document.getElementById("judge-work-select").value;
-      // 僅在已手動開啟連動視窗時同步切換網址，絕不自動新開彈窗
-      renderJudgeWorkDetail(false);
+      renderJudgeWorkDetail();
     }
 
     function navigateWork(offset) {
@@ -1049,59 +1067,20 @@
       const nextIdx = (idx + offset + catWorks.length) % catWorks.length;
       currentJudgeWorkId = catWorks[nextIdx].id;
       document.getElementById("judge-work-select").value = currentJudgeWorkId;
-      // 僅在已手動開啟連動視窗時同步切換網址，絕不自動新開彈窗
-      renderJudgeWorkDetail(false);
+      renderJudgeWorkDetail();
     }
 
-    function syncLinkedPopupWindow(url, forceOpen = false) {
-      if (!url) return false;
-      const leftWidth = Math.max(720, Math.floor(window.screen.availWidth * 0.54));
-      const height = window.screen.availHeight - 40;
-
-      if (linkedWorkPopup && !linkedWorkPopup.closed) {
-        try {
-          linkedWorkPopup.location.href = url;
-          linkedWorkPopup.focus();
-          popupBlocked = false;
-          return true;
-        } catch (e) {
-          linkedWorkPopup = null;
-        }
-      }
-
-      if (forceOpen) {
-        const win = window.open(
-          url,
-          "yilan_competition_work_viewer",
-          `width=${leftWidth},height=${height},left=0,top=0,resizable=yes,scrollbars=yes`
-        );
-        if (win && !win.closed && typeof win.closed !== "undefined") {
-          linkedWorkPopup = win;
-          popupBlocked = false;
-          return true;
-        } else {
-          popupBlocked = true;
-          return false;
-        }
-      }
-      return false;
-    }
-
-    function manualOpenLinkedWindow() {
-      const work = appState.works.find(w => w.id === currentJudgeWorkId);
-      if (!work || !work.url) return;
-      syncLinkedPopupWindow(work.url, true);
-      renderJudgeWorkDetail(false);
-    }
-
-    function renderJudgeWorkDetail(autoSyncPopup = false) {
+    function renderJudgeWorkDetail() {
       const work = appState.works.find(w => w.id === currentJudgeWorkId);
       const linkedPanel = document.getElementById("work-linked-panel");
       const extLinks = document.getElementById("work-external-links");
+      const accBadge = document.getElementById("work-account-badge");
+      const accLabel = document.getElementById("work-account-label");
 
       if (!work) {
         document.getElementById("work-team-label").textContent = "-";
         document.getElementById("work-title-label").textContent = "尚無作品資料";
+        accBadge.classList.add("hidden");
         extLinks.innerHTML = "";
         linkedPanel.innerHTML = `<p class="text-sm text-[#6E6A63]">本組別目前尚無參賽作品</p>`;
         renderRubricSliders(null);
@@ -1111,6 +1090,13 @@
 
       document.getElementById("work-team-label").textContent = work.team;
       document.getElementById("work-title-label").textContent = work.title;
+
+      if (work.account && work.account.trim()) {
+        accLabel.textContent = work.account.trim();
+        accBadge.classList.remove("hidden");
+      } else {
+        accBadge.classList.add("hidden");
+      }
 
       const isAbsent = work.title.includes("【缺繳】") || !work.url;
 
@@ -1122,7 +1108,7 @@
               <i data-lucide="file-x-2" class="w-6 h-6"></i>
             </div>
             <h4 class="text-lg font-bold text-[#2B2A27] mb-1">本隊伍未上傳作品（缺繳）</h4>
-            <p class="text-xs text-[#6E6A63] mb-4 leading-relaxed">此編號保留連號紀錄，無須載入作品，可直接標記缺繳 0 分並自動跳至下一件。</p>
+            <p class="text-xs text-[#6E6A63] mb-4 leading-relaxed">此編號保留連號紀錄，無須開啟外部作品，可直接標記缺繳 0 分並自動跳至下一件。</p>
             <button type="button" onclick="markAbsentZeroAndNext()" class="muji-btn-primary px-4 py-2.5 rounded-lg text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
               <span>一鍵標記缺繳 0 分並跳下一件</span>
               <i data-lucide="chevron-right" class="icon-sm"></i>
@@ -1130,11 +1116,6 @@
           </div>
         `;
       } else {
-        // 若評審已手動開啟過連動視窗且尚未關閉，則靜默同步網址；否則不主動彈窗
-        syncLinkedPopupWindow(work.url, autoSyncPopup);
-
-        const isWindowActive = linkedWorkPopup && !linkedWorkPopup.closed;
-
         extLinks.innerHTML = `
           <a href="${work.url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-white border border-[#D6CFC3] hover:border-[#C85A32] text-[#2B2A27] font-bold inline-flex items-center gap-1">
             <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#6E6A63]"></i>
@@ -1142,51 +1123,26 @@
           </a>
         `;
 
-        if (isWindowActive) {
-          linkedPanel.innerHTML = `
-            <div class="max-w-md space-y-3">
-              <div class="w-12 h-12 rounded-full bg-[#EBF3ED] text-[#4F7759] flex items-center justify-center mx-auto">
-                <i data-lucide="columns-2" class="w-6 h-6"></i>
-              </div>
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF3ED] text-[#4F7759] text-xs font-bold">
-                <span class="w-2 h-2 rounded-full bg-[#4F7759]"></span>
-                <span>左側縣網作品視窗已同步連動中</span>
-              </div>
-              <h4 class="text-base font-bold text-[#2B2A27]">${work.team} － ${work.title}</h4>
-              <p class="text-xs text-[#6E6A63] leading-relaxed">
-                作品已同步載入至左側縣網獨立視窗。您在右側切換作品時，該視窗會同步切換至對應作品。
-              </p>
-              <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
-                <button type="button" onclick="manualOpenLinkedWindow()" class="muji-btn-secondary px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5">
-                  <i data-lucide="refresh-cw" class="icon-sm text-[#6E6A63]"></i>
-                  <span>重新對焦 / 重載左側作品視窗</span>
-                </button>
-              </div>
+        linkedPanel.innerHTML = `
+          <div class="max-w-md space-y-4">
+            <div class="w-14 h-14 rounded-full bg-[#F7ECE6] text-[#C85A32] flex items-center justify-center mx-auto">
+              <i data-lucide="external-link" class="w-7 h-7"></i>
             </div>
-          `;
-        } else {
-          linkedPanel.innerHTML = `
-            <div class="max-w-md space-y-3">
-              <div class="w-12 h-12 rounded-full bg-[#F7ECE6] text-[#C85A32] flex items-center justify-center mx-auto">
-                <i data-lucide="app-window" class="w-6 h-6"></i>
-              </div>
-              <h4 class="text-base font-bold text-[#2B2A27]">檢視本件參賽作品</h4>
-              <p class="text-xs text-[#6E6A63] leading-relaxed">
-                請點擊下方按鈕開啟縣網作品視窗進行檢視（開啟並排視窗後，後續切換作品時將自動同步更新該視窗內容）。
-              </p>
-              <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
-                <button type="button" onclick="manualOpenLinkedWindow()" class="muji-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm inline-flex items-center gap-1.5">
-                  <i data-lucide="columns-2" class="icon-inline"></i>
-                  <span>開啟左側縣網作品連動視窗</span>
-                </button>
-                <a href="${work.url}" target="_blank" rel="noopener" class="muji-btn-secondary px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
-                  <i data-lucide="external-link" class="icon-inline text-[#6E6A63]"></i>
-                  <span>以新分頁開啟</span>
-                </a>
-              </div>
+            <div>
+              <h4 class="text-lg font-bold text-[#2B2A27]">${work.team} － ${work.title}</h4>
+              ${work.account ? `<p class="text-sm font-bold text-[#4F7759] mt-1 font-mono">by ${work.account}</p>` : ""}
             </div>
-          `;
-        }
+            <p class="text-xs text-[#6E6A63] leading-relaxed">
+              請確認您已於同一個瀏覽器登入<strong>宜蘭縣網</strong>，接著點擊下方按鈕以新分頁開啟作品進行檢視與測試。
+            </p>
+            <div class="pt-1">
+              <a href="${work.url}" target="_blank" rel="noopener" class="muji-btn-primary px-6 py-3 rounded-xl text-sm font-bold shadow-sm inline-flex items-center gap-2">
+                <i data-lucide="external-link" class="icon-inline"></i>
+                <span>以新分頁開啟作品</span>
+              </a>
+            </div>
+          </div>
+        `;
       }
 
       renderRubricSliders(work);
@@ -1213,13 +1169,15 @@
         const val = existing[crit.key] || 0;
         return `
           <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg p-3">
-            <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center justify-between gap-2 mb-1">
               <span class="text-xs sm:text-sm font-bold text-[#2B2A27]">${crit.name}</span>
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="stepScore('${crit.key}', -1, ${crit.max})" class="stepper-btn" title="減 1 分">−</button>
                 <input type="number" min="0" max="${crit.max}" value="${val}" id="num-${crit.key}"
                   oninput="syncSliderFromInput('${crit.key}', ${crit.max})"
-                  class="muji-input w-14 px-1.5 py-0.5 text-right font-bold text-sm text-[#C85A32]" />
-                <span class="text-xs text-[#6E6A63]">/ ${crit.max}</span>
+                  class="muji-input w-14 px-1.5 py-0.5 text-center font-bold text-sm text-[#C85A32]" />
+                <button type="button" onclick="stepScore('${crit.key}', 1, ${crit.max})" class="stepper-btn" title="加 1 分">+</button>
+                <span class="text-xs text-[#6E6A63] ml-0.5">/ ${crit.max}</span>
               </div>
             </div>
             <p class="text-[11px] text-[#6E6A63] mb-2">${crit.desc}</p>
@@ -1231,6 +1189,18 @@
       }).join("");
 
       document.getElementById("judge-comment-input").value = existing.comment || "";
+      recalcJudgeTotal();
+    }
+
+    function stepScore(key, delta, max) {
+      const numEl = document.getElementById("num-" + key);
+      const sliderEl = document.getElementById("slider-" + key);
+      if (!numEl || !sliderEl) return;
+      let val = parseInt(numEl.value, 10);
+      if (isNaN(val)) val = 0;
+      val = Math.min(max, Math.max(0, val + delta));
+      numEl.value = val;
+      sliderEl.value = val;
       recalcJudgeTotal();
     }
 
@@ -1280,7 +1250,7 @@
       };
       await saveState();
 
-      onJudgeCategoryChange(false);
+      onJudgeCategoryChange();
       if (goNext) {
         navigateWork(1);
       } else {
@@ -1427,7 +1397,7 @@
       document.getElementById("admin-score-summary").textContent = `共 ${works.length} 件參賽作品`;
 
       if (works.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-[#6E6A63]">本組別尚未匯入參賽作品</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-[#6E6A63]">本組別尚未匯入參賽作品</td></tr>`;
         return;
       }
 
@@ -1437,6 +1407,7 @@
         return `
           <tr class="${isAbsent ? 'bg-gray-50 text-gray-500' : 'hover:bg-[#FAF9F6]'}">
             <td class="py-3 px-4 font-bold whitespace-nowrap">${w.team}</td>
+            <td class="py-3 px-4 font-mono text-xs text-[#4F7759]">${w.account || '-'}</td>
             <td class="py-3 px-4 font-medium">${w.title}</td>
             <td class="py-3 px-4 score-cell">${s.scoreA !== null ? `${s.scoreA} 分` : '<span class="text-xs text-gray-400">未評</span>'}</td>
             <td class="py-3 px-4 score-cell">${s.scoreB !== null ? `${s.scoreB} 分` : '<span class="text-xs text-gray-400">未評</span>'}</td>
@@ -1461,10 +1432,10 @@
         return;
       }
 
-      let csv = "\uFEFF組別名稱,隊伍編號,繳交作品,評審A分數,評審B分數,原始平均,創用CC扣分,核定總分,評審A評語,評審B評語\n";
+      let csv = "\uFEFF組別名稱,隊伍編號,競賽帳號,繳交作品,評審A分數,評審B分數,原始平均,創用CC扣分,核定總分,評審A評語,評審B評語\n";
       works.forEach(w => {
         const s = calculateWorkScoreSummary(w);
-        csv += `"${w.category}","${w.team}","${w.title.replace(/"/g, '""')}","${s.scoreA ?? ''}","${s.scoreB ?? ''}","${s.rawAvg !== null ? s.rawAvg.toFixed(1) : ''}","${s.penalty > 0 ? '-1' : '0'}","${s.finalScore !== null ? s.finalScore.toFixed(1) : ''}","${(s.commentA || '').replace(/"/g, '""')}","${(s.commentB || '').replace(/"/g, '""')}"\n`;
+        csv += `"${w.category}","${w.team}","${w.account || ''}","${w.title.replace(/"/g, '""')}","${s.scoreA ?? ''}","${s.scoreB ?? ''}","${s.rawAvg !== null ? s.rawAvg.toFixed(1) : ''}","${s.penalty > 0 ? '-1' : '0'}","${s.finalScore !== null ? s.finalScore.toFixed(1) : ''}","${(s.commentA || '').replace(/"/g, '""')}","${(s.commentB || '').replace(/"/g, '""')}"\n`;
       });
 
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -1492,9 +1463,9 @@
     function downloadWorkTemplateCSV() {
       const targetCat = document.getElementById("admin-target-work-category").value || "國中 Scratch 生活應用組";
       const defaultType = targetCat.includes("APP") ? "APP" : "SCRATCH";
-      const csv = "\uFEFF隊伍編號與學校,繳交作品名稱,作品類型,作品網址\n" +
-        `"第001號","智慧找零機器人","${defaultType}","https://s300.ilc.edu.tw/curriculum/api/visitWork?workId=644007247"\n` +
-        `"第002號","【缺繳】未上傳作品","${defaultType}",""\n`;
+      const csv = "\uFEFF隊伍編號與學校,繳交作品名稱,競賽帳號,作品類型,作品網址\n" +
+        `"第001號","智慧找零機器人","hymm001","${defaultType}","https://s300.ilc.edu.tw/projects/7491006883"\n` +
+        `"第002號","【缺繳】未上傳作品","","${defaultType}",""\n`;
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1565,8 +1536,13 @@
           return;
         }
 
-        const header = rows[0];
-        const hasCategoryCol = header[0] && header[0].includes("組別");
+        const header = rows[0].map(h => h.trim());
+        const findCol = (keywords) => header.findIndex(h => keywords.some(k => h.includes(k)));
+
+        const teamIdx = findCol(["隊伍", "編號"]) !== -1 ? findCol(["隊伍", "編號"]) : 0;
+        const titleIdx = findCol(["作品名稱", "繳交作品"]) !== -1 ? findCol(["作品名稱", "繳交作品"]) : 1;
+        const accountIdx = findCol(["競賽帳號", "帳號"]);
+        const urlIdx = findCol(["網址", "連結", "URL"]) !== -1 ? findCol(["網址", "連結", "URL"]) : header.length - 1;
         const correctType = targetCat.includes("APP") ? "APP" : "SCRATCH";
 
         const overwrite = document.getElementById("csv-overwrite-checkbox").checked;
@@ -1574,19 +1550,21 @@
 
         for (let i = 1; i < rows.length; i++) {
           const cols = rows[i];
-          const team = hasCategoryCol ? cols[1] : cols[0];
-          const title = hasCategoryCol ? cols[2] : cols[1];
-          const url = hasCategoryCol ? cols[4] : cols[3];
+          const team = cols[teamIdx] || "";
+          const title = cols[titleIdx] || "未命名作品";
+          const account = accountIdx !== -1 ? (cols[accountIdx] || "") : "";
+          const url = cols[urlIdx] || "";
 
           if (!team) continue;
 
           importedWorks.push({
             id: `w_${Date.now()}_${i}`,
             category: targetCat,
-            team: team,
-            title: title || "未命名作品",
+            team,
+            title,
+            account,
             type: correctType,
-            url: url || "",
+            url,
             ccPenalty: false
           });
         }
@@ -1614,17 +1592,19 @@
       e.preventDefault();
       const category = document.getElementById("admin-target-work-category").value;
       const team = document.getElementById("single-work-team").value.trim();
+      const account = document.getElementById("single-work-account").value.trim();
       const title = document.getElementById("single-work-title").value.trim();
       const type = document.getElementById("single-work-type").value;
       const url = document.getElementById("single-work-url").value.trim();
 
       appState.works.push({
         id: "w_" + Date.now(),
-        category, team, title, type, url, ccPenalty: false
+        category, team, account, title, type, url, ccPenalty: false
       });
       await saveState();
 
       document.getElementById("single-work-team").value = "";
+      document.getElementById("single-work-account").value = "";
       document.getElementById("single-work-title").value = "";
       document.getElementById("single-work-url").value = "";
       onTargetWorkCategoryChange();
@@ -1647,8 +1627,8 @@
         return `
           <tr class="${isAbsent ? 'bg-gray-50 text-gray-500' : 'hover:bg-[#FAF9F6]'}">
             <td class="py-2.5 px-3 font-bold whitespace-nowrap">${w.team}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-[#4F7759]">${w.account || '-'}</td>
             <td class="py-2.5 px-3 font-medium">${w.title}</td>
-            <td class="py-2.5 px-3 text-xs">${w.type}</td>
             <td class="py-2.5 px-3 text-xs">
               ${w.url ? `<a href="${w.url}" target="_blank" rel="noopener" class="text-[#C85A32] hover:underline inline-flex items-center gap-1"><span>開啟連結</span><i data-lucide="external-link" class="w-3 h-3"></i></a>` : '<span class="text-gray-400">無網址</span>'}
             </td>
