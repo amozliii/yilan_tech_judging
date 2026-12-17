@@ -258,13 +258,13 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- 左側：作品切換與新分頁檢視卡片 -->
       <div class="lg:col-span-6 muji-card p-4 sm:p-5 flex flex-col">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
-          <button onclick="navigateWork(-1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3 w-full">
+          <button onclick="navigateWork(-1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1">
             <i data-lucide="chevron-left" class="icon-sm text-[#2B2A27]"></i>
             <span>上一件</span>
           </button>
-          <select id="judge-work-select" onchange="onJudgeWorkChange()" class="muji-input flex-1 px-3 py-2 text-sm font-bold"></select>
-          <button onclick="navigateWork(1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1">
+          <select id="judge-work-select" onchange="onJudgeWorkChange()" class="muji-input flex-1 min-w-0 w-full truncate px-3 py-2 text-sm font-bold"></select>
+          <button onclick="navigateWork(1)" class="muji-btn-secondary px-3 py-2 rounded-lg text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1">
             <span>下一件</span>
             <i data-lucide="chevron-right" class="icon-sm text-[#2B2A27]"></i>
           </button>
