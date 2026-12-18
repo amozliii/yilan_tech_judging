@@ -105,76 +105,114 @@
     </div>
   </main>
 
-  <!-- 視圖 3：評審雙欄工作台 -->
+  <!-- 視圖 3：評審雙分頁工作區（第1頁：評分說明／第2頁：評分頁面） -->
   <main id="view-judge" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
-    <div class="muji-card p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <label class="text-sm font-bold">負責組別：</label>
-        <select id="judge-category-select" onchange="onJudgeCategoryChange()" class="inp px-3 py-2 text-sm font-bold text-[#C85A32]"></select>
-        <span id="judge-rubric-badge" class="px-2.5 py-1 rounded-md bg-[#F7F5F0] border border-[#E5E0D8] text-xs text-[#6E6A63]"></span>
+    <!-- 評審分頁切換列 -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-[#E5E0D8] pb-3">
+      <div class="flex items-center gap-2">
+        <button id="judge-tab-btn-guide" onclick="switchJudgeTab('guide')" class="px-4 py-2.5 rounded-lg text-sm font-bold inline-flex items-center gap-2 transition">
+          <i data-lucide="book-open" class="ic"></i><span>1. 評分說明</span>
+        </button>
+        <button id="judge-tab-btn-score" onclick="switchJudgeTab('score')" class="px-4 py-2.5 rounded-lg text-sm font-bold inline-flex items-center gap-2 transition">
+          <i data-lucide="clipboard-check" class="ic"></i><span>2. 評分頁面</span>
+        </button>
       </div>
-      <div class="flex items-center gap-4 text-xs sm:text-sm">
-        <div>總數：<strong id="judge-total-count">0</strong></div>
-        <div>已評：<strong id="judge-done-count" class="text-[#4F7759]">0</strong></div>
-        <div>未評：<strong id="judge-pending-count" class="text-[#C85A32]">0</strong></div>
+      <div class="flex items-center gap-2">
+        <a href="https://docs.google.com/presentation/d/e/2PACX-1vTyQSS5yBHta0Pl50ssaTUnBjtt3x0UcN8bcUq0DfAHs8qwcMOMaNX-p85aSTUPz20mQU1elSjRWR7m/pub?start=false&loop=false&delayms=15000" target="_blank" rel="noopener" class="btn-s px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="external-link" class="ic-sm text-[#6E6A63]"></i><span>另開分頁看簡報</span>
+        </a>
+        <button id="judge-quick-start-btn" onclick="switchJudgeTab('score')" class="btn-p px-4 py-2 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-sm">
+          <span>進入評分頁面</span><i data-lucide="arrow-right" class="ic-sm"></i>
+        </button>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <div class="lg:col-span-6 muji-card p-4 sm:p-5 flex flex-col">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3 w-full">
-          <button onclick="navigateWork(-1)" class="btn-s px-3 py-2 rounded-lg text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1"><i data-lucide="chevron-left" class="ic-sm"></i>上一件</button>
-          <select id="judge-work-select" onchange="onJudgeWorkChange()" class="inp flex-1 min-w-0 w-full truncate px-3 py-2 text-sm font-bold"></select>
-          <button onclick="navigateWork(1)" class="btn-s px-3 py-2 rounded-lg text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1">下一件<i data-lucide="chevron-right" class="ic-sm"></i></button>
+    <!-- 第 1 頁：評分說明（內嵌 Google 簡報） -->
+    <section id="judge-panel-guide" class="muji-card overflow-hidden">
+      <div class="px-5 py-3 bg-[#FAF9F6] border-b border-[#E5E0D8] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="presentation" class="ic text-[#C85A32]"></i>
+          <h2 class="font-bold text-sm sm:text-base">115學年度資訊科技應用競賽 評分標準與操作說明</h2>
         </div>
+        <span class="text-xs text-[#6E6A63]">可使用簡報下方控制列或鍵盤方向鍵翻頁，閱讀完畢請切換至「2. 評分頁面」</span>
+      </div>
+      <div class="w-full bg-white h-[72vh] min-h-[420px]">
+        <iframe
+          src="https://docs.google.com/presentation/d/e/2PACX-1vTyQSS5yBHta0Pl50ssaTUnBjtt3x0UcN8bcUq0DfAHs8qwcMOMaNX-p85aSTUPz20mQU1elSjRWR7m/embed?start=false&loop=false&delayms=15000"
+          style="width:100%;height:100%;border:0;"
+          allowfullscreen="true"
+          mozallowfullscreen="true"
+          webkitallowfullscreen="true">
+        </iframe>
+      </div>
+    </section>
 
-        <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <div><span class="text-[#6E6A63]">隊伍：</span><strong id="work-team-label"></strong></div>
-            <div><span class="text-[#6E6A63]">作品：</span><strong id="work-title-label"></strong></div>
-            <div id="work-account-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EBF3ED] text-[#4F7759] font-bold">
-              <i data-lucide="user" class="w-3 h-3"></i><span>競賽帳號：</span><span id="work-account-label" class="font-mono"></span>
-            </div>
-          </div>
-          <div id="work-external-links"></div>
+    <!-- 第 2 頁：評分頁面（原雙欄工作台） -->
+    <section id="judge-panel-score" class="hidden">
+      <div class="muji-card p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="text-sm font-bold">負責組別：</label>
+          <select id="judge-category-select" onchange="onJudgeCategoryChange()" class="inp px-3 py-2 text-sm font-bold text-[#C85A32]"></select>
+          <span id="judge-rubric-badge" class="px-2.5 py-1 rounded-md bg-[#F7F5F0] border border-[#E5E0D8] text-xs text-[#6E6A63]"></span>
         </div>
-
-        <div id="work-linked-panel" class="rounded-xl border border-[#E5E0D8] bg-[#FAF9F6] p-6 sm:p-8 flex flex-col items-center justify-center text-center min-h-[340px]"></div>
+        <div class="flex items-center gap-4 text-xs sm:text-sm">
+          <div>總數：<strong id="judge-total-count">0</strong></div>
+          <div>已評：<strong id="judge-done-count" class="text-[#4F7759]">0</strong></div>
+          <div>未評：<strong id="judge-pending-count" class="text-[#C85A32]">0</strong></div>
+        </div>
       </div>
 
-      <div class="lg:col-span-6 muji-card p-4 sm:p-5">
-        <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E5E0D8]">
-          <div>
-            <div class="flex items-center gap-2">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-6 muji-card p-4 sm:p-5 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3 w-full">
+            <button onclick="navigateWork(-1)" class="btn-s px-3 py-2 rounded-lg text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1"><i data-lucide="chevron-left" class="ic-sm"></i>上一件</button>
+            <select id="judge-work-select" onchange="onJudgeWorkChange()" class="inp flex-1 min-w-0 w-full truncate px-3 py-2 text-sm font-bold"></select>
+            <button onclick="navigateWork(1)" class="btn-s px-3 py-2 rounded-lg text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1">下一件<i data-lucide="chevron-right" class="ic-sm"></i></button>
+          </div>
+
+          <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <div><span class="text-[#6E6A63]">隊伍：</span><strong id="work-team-label"></strong></div>
+              <div><span class="text-[#6E6A63]">作品：</span><strong id="work-title-label"></strong></div>
+              <div id="work-account-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EBF3ED] text-[#4F7759] font-bold">
+                <i data-lucide="user" class="w-3 h-3"></i><span>競賽帳號：</span><span id="work-account-label" class="font-mono"></span>
+              </div>
+            </div>
+            <div id="work-external-links"></div>
+          </div>
+
+          <div id="work-linked-panel" class="rounded-xl border border-[#E5E0D8] bg-[#FAF9F6] p-6 sm:p-8 flex flex-col items-center justify-center text-center min-h-[340px]"></div>
+        </div>
+
+        <div class="lg:col-span-6 muji-card p-4 sm:p-5">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E5E0D8]">
+            <div>
               <h3 class="font-bold text-base">評分指標與給分</h3>
-              <button type="button" onclick="openGuideModal()" class="px-2.5 py-1 rounded-md bg-[#F7ECE6] border border-[#E5CBBF] text-[#C85A32] hover:bg-[#C85A32] hover:text-white text-xs font-bold transition inline-flex items-center gap-1">
-                <i data-lucide="book-open" class="w-3.5 h-3.5"></i><span>評分說明</span>
-              </button>
+              <p id="rubric-subtitle" class="text-xs text-[#6E6A63] mt-0.5"></p>
             </div>
-            <p id="rubric-subtitle" class="text-xs text-[#6E6A63] mt-0.5"></p>
+            <div class="text-right">
+              <span class="text-xs text-[#6E6A63] block">總計</span>
+              <span id="judge-current-total" class="text-2xl font-bold text-[#C85A32]">0</span><span class="text-xs text-[#6E6A63]"> / 100</span>
+            </div>
           </div>
-          <div class="text-right">
-            <span class="text-xs text-[#6E6A63] block">總計</span>
-            <span id="judge-current-total" class="text-2xl font-bold text-[#C85A32]">0</span><span class="text-xs text-[#6E6A63]"> / 100</span>
+
+          <div id="rubric-sliders-container" class="space-y-4 mb-5"></div>
+
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-sm font-bold">質性評語與建議</label>
+              <button type="button" onclick="insertQuickComment()" class="text-xs text-[#C85A32] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>插入常用評語</button>
+            </div>
+            <textarea id="judge-comment-input" rows="4" placeholder="請輸入優點肯定或改進建議..." class="inp w-full p-3 text-sm"></textarea>
           </div>
-        </div>
 
-        <div id="rubric-sliders-container" class="space-y-4 mb-5"></div>
-
-        <div class="mb-4">
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-sm font-bold">質性評語與建議</label>
-            <button type="button" onclick="insertQuickComment()" class="text-xs text-[#C85A32] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>插入常用評語</button>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" onclick="saveJudgeScore(false)" class="btn-p flex-1 py-3 rounded-xl font-bold text-sm shadow-sm inline-flex items-center justify-center gap-1.5"><i data-lucide="check" class="ic"></i>儲存本件評分</button>
+            <button type="button" onclick="saveJudgeScore(true)" class="btn-s px-4 py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-1">儲存並跳下一件<i data-lucide="chevron-right" class="ic-sm"></i></button>
           </div>
-          <textarea id="judge-comment-input" rows="4" placeholder="請輸入優點肯定或改進建議..." class="inp w-full p-3 text-sm"></textarea>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <button type="button" onclick="saveJudgeScore(false)" class="btn-p flex-1 py-3 rounded-xl font-bold text-sm shadow-sm inline-flex items-center justify-center gap-1.5"><i data-lucide="check" class="ic"></i>儲存本件評分</button>
-          <button type="button" onclick="saveJudgeScore(true)" class="btn-s px-4 py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-1">儲存並跳下一件<i data-lucide="chevron-right" class="ic-sm"></i></button>
         </div>
       </div>
-    </div>
+    </section>
   </main>
 
   <!-- 視圖 4：管理後台 -->
@@ -342,33 +380,14 @@
     </div>
   </div>
 
-  <!-- 評分說明簡報內嵌彈窗（修正為固定高度 h-[68vh] + 另開分頁備用按鈕） -->
-  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="if(event.target===this) closeGuideModal()">
-    <div class="muji-card w-full max-w-5xl overflow-hidden shadow-2xl flex flex-col">
-      <div class="flex items-center justify-between px-5 py-3 bg-[#FAF9F6] border-b border-[#E5E0D8] gap-2">
-        <div class="flex items-center gap-2"><i data-lucide="book-open" class="ic text-[#C85A32]"></i><h4 class="font-bold text-base">評分操作說明</h4></div>
-        <div class="flex items-center gap-2">
-          <a href="https://docs.google.com/presentation/d/e/2PACX-1vTyQSS5yBHta0Pl50ssaTUnBjtt3x0UcN8bcUq0DfAHs8qwcMOMaNX-p85aSTUPz20mQU1elSjRWR7m/pub?start=false&loop=false&delayms=15000" target="_blank" rel="noopener" class="btn-s px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>另開分頁</span>
-          </a>
-          <button type="button" onclick="closeGuideModal()" class="btn-p px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1"><span>關閉並開始評分</span><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-      </div>
-      <div class="w-full bg-white h-[68vh] min-h-[360px]">
-        <iframe id="guide-iframe" src="" style="width:100%;height:100%;border:0;" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
-      </div>
-    </div>
-  </div>
-
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXD8q6qcIcBoyeKWW3VMF4yyq2QLTCFv2RPPBP8KhvNfvzGqF7TWfxqLuSKG68RY3F/exec";
-    const GUIDE_SLIDES_URL = "https://docs.google.com/presentation/d/e/2PACX-1vTyQSS5yBHta0Pl50ssaTUnBjtt3x0UcN8bcUq0DfAHs8qwcMOMaNX-p85aSTUPz20mQU1elSjRWR7m/embed?start=false&loop=false&delayms=15000";
     const CATEGORIES = ["國小 Scratch 動畫公開組","國小 Scratch 動畫挑戰組","國小 Scratch 遊戲公開組","國小 Scratch 遊戲挑戰組","國中 Scratch 生活應用組","國中 APP 遊戲組","國中 APP 生活應用組"];
     const STORAGE_KEY = "yilan_tech_judging_official_store_v1";
     const $ = id => document.getElementById(id);
 
     let appState = { superAdmin: null, coAdmins: [], judges: [], works: [], scores: {} };
-    let currentUser = null, currentJudgeCategory = "", currentJudgeWorkId = "", hasAutoOpenedGuide = false;
+    let currentUser = null, currentJudgeCategory = "", currentJudgeWorkId = "";
 
     const refreshIcons = () => window.lucide?.createIcons?.();
     const getRubric = cat => cat === "國中 APP 遊戲組" ? { label: "APP 遊戲組（30/30/35/5）", criteria: [{k:"c1",n:"創意與遊戲趣味性",m:30,d:"主題原創度與關卡巧思"},{k:"c2",n:"程式邏輯與技術難度",m:30,d:"變數運算與架構完整性"},{k:"c3",n:"操作流暢度與介面體驗",m:35,d:"觸控反應、美感與音效"},{k:"c4",n:"作品完整度與說明",m:5,d:"規則清晰與完成度"}] }
@@ -383,14 +402,6 @@
       $("modal-icon").className = `w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3 ${warn ? "bg-[#FDF3E7] text-[#C85A32]" : "bg-[#EBF3ED] text-[#4F7759]"}`;
       $("feedback-modal").classList.remove("hidden"); refreshIcons();
     }
-    function openGuideModal() {
-      const iframe = $("guide-iframe");
-      if (!iframe.getAttribute("src")) iframe.setAttribute("src", GUIDE_SLIDES_URL);
-      $("guide-modal").classList.remove("hidden");
-      refreshIcons();
-    }
-    function closeGuideModal() { $("guide-modal").classList.add("hidden"); }
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeGuideModal(); });
 
     const loadCache = () => { try { const r = localStorage.getItem(STORAGE_KEY); if (r) Object.assign(appState, JSON.parse(r)); } catch {} };
     const saveCache = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {} };
@@ -463,16 +474,26 @@
       const j = appState.judges.find(x => x.username === u && x.password === p); if (j) { currentUser = { role: "judge", data: j }; return renderRoute(); }
       showModal(!appState.superAdmin ? "尚未初始化" : "登入失敗", !appState.superAdmin ? "請於網址加上 ?init=1 進行初始化。" : "帳號或密碼錯誤。", true);
     }
-    function logout() { currentUser = null; hasAutoOpenedGuide = false; $("login-username").value = ""; $("login-password").value = ""; renderRoute(); }
+    function logout() { currentUser = null; $("login-username").value = ""; $("login-password").value = ""; renderRoute(); }
 
-    /* 評審工作台 */
+    /* 評審雙分頁工作區 */
+    function switchJudgeTab(tab) {
+      const isGuide = tab === "guide";
+      $("judge-panel-guide").classList.toggle("hidden", !isGuide);
+      $("judge-panel-score").classList.toggle("hidden", isGuide);
+      $("judge-quick-start-btn").classList.toggle("hidden", !isGuide);
+      $("judge-tab-btn-guide").className = `px-4 py-2.5 rounded-lg text-sm font-bold inline-flex items-center gap-2 transition ${isGuide ? "bg-[#C85A32] text-white shadow-sm" : "bg-white border border-[#E5E0D8] text-[#2B2A27] hover:bg-[#FAF9F6]"}`;
+      $("judge-tab-btn-score").className = `px-4 py-2.5 rounded-lg text-sm font-bold inline-flex items-center gap-2 transition ${!isGuide ? "bg-[#C85A32] text-white shadow-sm" : "bg-white border border-[#E5E0D8] text-[#2B2A27] hover:bg-[#FAF9F6]"}`;
+      refreshIcons();
+    }
+
     function initJudgeWorkspace() {
       const cats = currentUser.data.categories?.filter(c => CATEGORIES.includes(c));
       const finalCats = cats?.length ? cats : CATEGORIES;
       $("judge-category-select").innerHTML = finalCats.map(c => `<option value="${c}">${c}</option>`).join("");
       currentJudgeCategory = finalCats[0]; $("judge-category-select").value = currentJudgeCategory;
       onJudgeCategoryChange();
-      if (!hasAutoOpenedGuide) { hasAutoOpenedGuide = true; openGuideModal(); }
+      switchJudgeTab("guide"); // 登入預設顯示第 1 頁：評分說明
     }
     function onJudgeCategoryChange() {
       currentJudgeCategory = $("judge-category-select").value;
