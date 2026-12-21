@@ -53,7 +53,7 @@
       box-shadow: 0 2px 8px rgba(43,42,39,.03);
     }
 
-    /* 細項標題 Tooltip（滑鼠移過去立刻出現說明） */
+    /* 細項標題 Tooltip（滑鼠移過去往下彈出，避免被表格上邊框裁切） */
     .rubric-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; cursor: help; }
     .rubric-tip-box {
       visibility: hidden; opacity: 0;
@@ -211,7 +211,7 @@
       <div id="topic-pdf-container" class="w-full bg-white h-[72vh] min-h-[420px] flex items-center justify-center"></div>
     </section>
 
-    <!-- 頁籤 3：評分與總表（合併評分與總覽，細項標題懸停顯示官方說明） -->
+    <!-- 頁籤 3：評分與總表（合併評分與總覽，細項標題上下兩行顯示＋懸停往下顯示說明） -->
     <section id="judge-panel-score" class="hidden folder-panel p-4 sm:p-5 space-y-4">
       <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
@@ -426,13 +426,13 @@
 
     // 各組競賽題目 PDF 連結設定區（支援 Google 雲端硬碟連結 或 GitHub 資料夾路徑如 "pdf/g1.pdf"）
     const TOPIC_PDF_URLS = {
-      "國小 Scratch 動畫公開組": "https://drive.google.com/file/d/1Kh4aKPScsLhK21o1rb_nLHC7hwCXkUQ_/view?usp=sharing",
-      "國小 Scratch 動畫挑戰組": "https://drive.google.com/file/d/1Vn-fpyCdgy1skpNRao_HQ9H5oaXUQRWk/view?usp=sharing",
-      "國小 Scratch 遊戲公開組": "https://drive.google.com/file/d/1OSyQW7_1rkhCJkpKi1VtafFewFCtD0Z8/view?usp=sharing",
-      "國小 Scratch 遊戲挑戰組": "https://drive.google.com/file/d/1sKjvoueHaUfHP5DlvoxKpEmULPaqcaNs/view?usp=sharing",
-      "國中 Scratch 生活應用組": "https://drive.google.com/file/d/1vSriRwlWGc3F3DRuazfaqzRjlWL-Usdq/view?usp=sharing",
+      "國小 Scratch 動畫公開組": "",
+      "國小 Scratch 動畫挑戰組": "",
+      "國小 Scratch 遊戲公開組": "",
+      "國小 Scratch 遊戲挑戰組": "",
+      "國中 Scratch 生活應用組": "",
       "國中 APP 遊戲組": "",
-      "國中 APP 生活應用組": "https://drive.google.com/file/d/1kwg_4rymrgiSN7IUBI1DSOh_w2ZE_En3/view?usp=sharing"
+      "國中 APP 生活應用組": ""
     };
 
     const CATEGORIES = ["國小 Scratch 動畫公開組","國小 Scratch 動畫挑戰組","國小 Scratch 遊戲公開組","國小 Scratch 遊戲挑戰組","國中 Scratch 生活應用組","國中 APP 遊戲組","國中 APP 生活應用組"];
@@ -619,24 +619,27 @@
       const done = works.filter(w => appState.scores[w.id]?.[jid]).length;
       $("judge-summary-stats").innerHTML = `本組共 <strong>${works.length}</strong> 件 ｜ 已評 <strong class="text-[#4F7759]">${done}</strong> 件 ｜ 未評 <strong class="text-[#C85A32]">${works.length - done}</strong> 件`;
 
-      // 動態表頭（含滑鼠懸停 Tooltip 說明）
+      // 動態表頭（上下兩行排列＋滑鼠懸停往下顯示 Tooltip 說明）
       $("judge-score-thead").innerHTML = `
         <tr class="bg-[#FAF9F6] border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
-          <th class="py-3 px-3 font-bold whitespace-nowrap">競賽編號</th>
-          <th class="py-3 px-3 font-bold whitespace-nowrap">競賽帳號</th>
-          <th class="py-3 px-3 font-bold min-w-[140px]">作品名稱</th>
+          <th class="py-3 px-3 font-bold whitespace-nowrap align-middle">競賽編號</th>
+          <th class="py-3 px-3 font-bold whitespace-nowrap align-middle">競賽帳號</th>
+          <th class="py-3 px-3 font-bold min-w-[140px] align-middle">作品名稱</th>
           ${rubric.map(c => `
-            <th class="py-3 px-2 font-bold text-center whitespace-nowrap">
-              <div class="rubric-tip">
-                <span>${c.n}</span><span class="text-[#C85A32]">(${c.m})</span>
-                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-[#9C9588]"></i>
+            <th class="py-3 px-2 font-bold text-center whitespace-nowrap align-middle">
+              <div class="rubric-tip flex-col !gap-0.5">
+                <div class="inline-flex items-center gap-1">
+                  <span>${c.n}</span>
+                  <i data-lucide="help-circle" class="w-3.5 h-3.5 text-[#9C9588]"></i>
+                </div>
+                <span class="text-[11px] text-[#C85A32] font-medium">配分 ${c.m}%</span>
                 <div class="rubric-tip-box">${c.d}</div>
               </div>
             </th>
           `).join("")}
-          <th class="py-3 px-3 font-bold text-center whitespace-nowrap text-[#C85A32]">總成績</th>
-          <th class="py-3 px-2 font-bold text-center whitespace-nowrap">狀態</th>
-          <th class="py-3 px-3 font-bold text-right whitespace-nowrap">操作</th>
+          <th class="py-3 px-3 font-bold text-center whitespace-nowrap text-[#C85A32] align-middle">總成績</th>
+          <th class="py-3 px-2 font-bold text-center whitespace-nowrap align-middle">狀態</th>
+          <th class="py-3 px-3 font-bold text-right whitespace-nowrap align-middle">操作</th>
         </tr>`;
 
       $("judge-score-tbody").innerHTML = works.length ? works.map(w => {
