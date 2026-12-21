@@ -140,7 +140,7 @@
     </div>
   </main>
 
-  <!-- 視圖 3：評審資料夾頁籤工作區（1. 評分說明／2. 評分頁面／3. 總成績預覽） -->
+  <!-- 視圖 3：評審資料夾頁籤工作區（1. 評分說明／2. 競賽題目／3. 評分頁面／4. 總成績預覽） -->
   <main id="view-judge" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
     <!-- 資料夾頁籤列 -->
     <div class="folder-tabs-bar justify-between">
@@ -148,11 +148,14 @@
         <button id="judge-tab-btn-guide" onclick="switchJudgeTab('guide')" class="folder-tab">
           <i data-lucide="book-open" class="ic"></i><span>1. 評分說明</span>
         </button>
+        <button id="judge-tab-btn-topics" onclick="switchJudgeTab('topics')" class="folder-tab">
+          <i data-lucide="file-text" class="ic"></i><span>2. 競賽題目</span>
+        </button>
         <button id="judge-tab-btn-score" onclick="switchJudgeTab('score')" class="folder-tab">
-          <i data-lucide="clipboard-check" class="ic"></i><span>2. 評分頁面</span>
+          <i data-lucide="clipboard-check" class="ic"></i><span>3. 評分頁面</span>
         </button>
         <button id="judge-tab-btn-overview" onclick="switchJudgeTab('overview')" class="folder-tab">
-          <i data-lucide="list-checks" class="ic"></i><span>3. 總成績預覽</span>
+          <i data-lucide="list-checks" class="ic"></i><span>4. 總成績預覽</span>
         </button>
       </div>
       <div class="flex items-center gap-2 pb-2">
@@ -172,7 +175,7 @@
           <i data-lucide="presentation" class="ic text-[#C85A32]"></i>
           <h2 class="font-bold text-sm sm:text-base">115學年度資訊科技應用競賽 評分標準與操作說明</h2>
         </div>
-        <span class="text-xs text-[#6E6A63]">可使用簡報下方控制列或鍵盤方向鍵翻頁，閱讀完畢請切換至「2. 評分頁面」</span>
+        <span class="text-xs text-[#6E6A63]">可使用簡報下方控制列或鍵盤方向鍵翻頁，閱讀完畢請切換至「3. 評分頁面」</span>
       </div>
       <div class="w-full bg-white h-[72vh] min-h-[420px]">
         <iframe
@@ -185,7 +188,20 @@
       </div>
     </section>
 
-    <!-- 頁籤 2：評分頁面 -->
+    <!-- 頁籤 2：競賽題目（PDF 內嵌預覽） -->
+    <section id="judge-panel-topics" class="hidden folder-panel overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#FAF9F6] border-b border-[#E5E0D8] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <i data-lucide="file-text" class="ic text-[#C85A32]"></i>
+          <label class="text-sm font-bold">選擇組別題目：</label>
+          <select id="judge-topic-category-select" onchange="onJudgeTopicCategoryChange()" class="inp px-3 py-1.5 text-sm font-bold text-[#C85A32] bg-white"></select>
+        </div>
+        <div id="topic-open-external-wrap"></div>
+      </div>
+      <div id="topic-pdf-container" class="w-full bg-white h-[72vh] min-h-[420px] flex items-center justify-center"></div>
+    </section>
+
+    <!-- 頁籤 3：評分頁面 -->
     <section id="judge-panel-score" class="hidden folder-panel p-4 sm:p-5">
       <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
@@ -252,7 +268,7 @@
       </div>
     </section>
 
-    <!-- 頁籤 3：總成績預覽（全組總覽＋總評選日微調總分＋點擊競賽編號開作品） -->
+    <!-- 頁籤 4：總成績預覽 -->
     <section id="judge-panel-overview" class="hidden folder-panel p-4 sm:p-5 space-y-4">
       <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
@@ -453,6 +469,19 @@
 
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXD8q6qcIcBoyeKWW3VMF4yyq2QLTCFv2RPPBP8KhvNfvzGqF7TWfxqLuSKG68RY3F/exec";
+
+    // 各組競賽題目 PDF 連結設定區（支援 Google 雲端硬碟連結 或 GitHub 資料夾路徑如 "pdf/g1.pdf"）
+    // 還沒蒐集好的組別保留空字串 "" 即可，系統會自動顯示「題目準備中」
+    const TOPIC_PDF_URLS = {
+      "國小 Scratch 動畫公開組": "",
+      "國小 Scratch 動畫挑戰組": "",
+      "國小 Scratch 遊戲公開組": "",
+      "國小 Scratch 遊戲挑戰組": "",
+      "國中 Scratch 生活應用組": "",
+      "國中 APP 遊戲組": "",
+      "國中 APP 生活應用組": ""
+    };
+
     const CATEGORIES = ["國小 Scratch 動畫公開組","國小 Scratch 動畫挑戰組","國小 Scratch 遊戲公開組","國小 Scratch 遊戲挑戰組","國中 Scratch 生活應用組","國中 APP 遊戲組","國中 APP 生活應用組"];
     const STORAGE_KEY = "yilan_tech_judging_official_store_v1";
     const $ = id => document.getElementById(id);
@@ -461,6 +490,16 @@
     let currentUser = null, currentJudgeCategory = "", currentJudgeWorkId = "";
 
     const refreshIcons = () => window.lucide?.createIcons?.();
+    const formatPdfPreviewUrl = url => {
+      if (!url) return "";
+      const u = url.trim();
+      if (u.includes("drive.google.com/file/d/")) {
+        const m = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+      }
+      return u;
+    };
+
     const getRubric = cat => cat === "國中 APP 遊戲組" ? { label: "APP 遊戲組（30/30/35/5）", criteria: [{k:"c1",n:"創意與遊戲趣味性",m:30,d:"主題原創度與關卡巧思"},{k:"c2",n:"程式邏輯與技術難度",m:30,d:"變數運算與架構完整性"},{k:"c3",n:"操作流暢度與介面體驗",m:35,d:"觸控反應、美感與音效"},{k:"c4",n:"作品完整度與說明",m:5,d:"規則清晰與完成度"}] }
       : cat === "國中 APP 生活應用組" ? { label: "APP 生活應用組（60/15/20/5）", criteria: [{k:"c1",n:"問題解決與實用價值",m:60,d:"切合需求與推廣價值"},{k:"c2",n:"介面設計與體驗",m:15,d:"直覺性與動線友善度"},{k:"c3",n:"程式功能與資料處理",m:20,d:"感測器應用與穩定度"},{k:"c4",n:"作品完整度與呈現",m:5,d:"展示完整性與引導"}] }
       : { label: "Scratch 組別（30/30/30/10）", criteria: [{k:"c1",n:"創意發想與主題契合",m:30,d:"故事創意與主題深度"},{k:"c2",n:"程式邏輯與結構設計",m:30,d:"積木精準度與邏輯性"},{k:"c3",n:"美術視覺與互動體驗",m:30,d:"角色繪製與操作流暢"},{k:"c4",n:"完整度與操作說明",m:10,d:"說明欄與版權標註"}] };
@@ -549,13 +588,14 @@
 
     /* 評審資料夾頁籤工作區 */
     function switchJudgeTab(tab) {
-      ["guide", "score", "overview"].forEach(k => {
+      ["guide", "topics", "score", "overview"].forEach(k => {
         $("judge-panel-" + k).classList.toggle("hidden", k !== tab);
         $("judge-tab-btn-" + k).classList.toggle("active", k === tab);
       });
       $("judge-quick-start-btn").classList.toggle("hidden", tab !== "guide");
-      if (tab === "overview") renderJudgeOverviewTable();
+      if (tab === "topics") renderJudgeTopicPdf();
       if (tab === "score") onJudgeCategoryChange();
+      if (tab === "overview") renderJudgeOverviewTable();
       refreshIcons();
     }
 
@@ -564,16 +604,49 @@
       const finalCats = cats?.length ? cats : CATEGORIES;
       const opts = finalCats.map(c => `<option value="${c}">${c}</option>`).join("");
       $("judge-category-select").innerHTML = opts;
+      $("judge-topic-category-select").innerHTML = opts;
       $("judge-overview-category-select").innerHTML = opts;
       currentJudgeCategory = finalCats[0];
       $("judge-category-select").value = currentJudgeCategory;
+      $("judge-topic-category-select").value = currentJudgeCategory;
       $("judge-overview-category-select").value = currentJudgeCategory;
       onJudgeCategoryChange();
       switchJudgeTab("guide");
     }
 
+    function onJudgeTopicCategoryChange() {
+      renderJudgeTopicPdf();
+    }
+
+    function renderJudgeTopicPdf() {
+      const cat = $("judge-topic-category-select").value;
+      const rawUrl = (TOPIC_PDF_URLS[cat] || "").trim();
+      const wrap = $("topic-open-external-wrap");
+      const container = $("topic-pdf-container");
+
+      if (!rawUrl) {
+        wrap.innerHTML = "";
+        container.innerHTML = `
+          <div class="text-center p-8 max-w-md space-y-3">
+            <div class="w-16 h-16 rounded-full bg-[#F7F5F0] border border-[#E5E0D8] text-[#6E6A63] flex items-center justify-center mx-auto">
+              <i data-lucide="file-clock" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-[#2B2A27]">「${cat}」題目 PDF 準備中</h3>
+            <p class="text-xs text-[#6E6A63] leading-relaxed">承辦單位尚未上傳本組題目檔案。<br/>上傳並填入網址後，此處將自動顯示 PDF 題目內容。</p>
+          </div>`;
+        refreshIcons();
+        return;
+      }
+
+      const previewUrl = formatPdfPreviewUrl(rawUrl);
+      wrap.innerHTML = `<a href="${rawUrl}" target="_blank" rel="noopener" class="btn-s px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="external-link" class="ic-sm text-[#6E6A63]"></i><span>另開新分頁看 PDF</span></a>`;
+      container.innerHTML = `<iframe src="${previewUrl}" style="width:100%;height:100%;border:0;"></iframe>`;
+      refreshIcons();
+    }
+
     function onJudgeCategoryChange() {
       currentJudgeCategory = $("judge-category-select").value;
+      $("judge-topic-category-select").value = currentJudgeCategory;
       $("judge-overview-category-select").value = currentJudgeCategory;
       const r = getRubric(currentJudgeCategory);
       $("judge-rubric-badge").textContent = r.label; $("rubric-subtitle").textContent = r.label;
@@ -589,6 +662,7 @@
     function onJudgeOverviewCategoryChange() {
       currentJudgeCategory = $("judge-overview-category-select").value;
       $("judge-category-select").value = currentJudgeCategory;
+      $("judge-topic-category-select").value = currentJudgeCategory;
       renderJudgeOverviewTable();
     }
 
@@ -646,11 +720,7 @@
       inp.value = newTotal;
       const jid = currentUser.data.id;
       const ex = appState.scores[workId]?.[jid] || { c1: 0, c2: 0, c3: 0, c4: 0, total: 0, comment: "" };
-      (appState.scores[workId] ||= {})[jid] = {
-        ...ex,
-        total: newTotal,
-        updatedAt: new Date().toISOString()
-      };
+      (appState.scores[workId] ||= {})[jid] = { ...ex, total: newTotal, updatedAt: new Date().toISOString() };
       await saveState();
       renderJudgeOverviewTable();
       showModal("總成績已更新", `已將本件總成績儲存為 ${newTotal} 分並同步至 Google 雲端。`);
