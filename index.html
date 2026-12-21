@@ -14,10 +14,7 @@
     .btn-p { background: #C85A32; color: #FFF; transition: .15s; } .btn-p:hover { background: #B04B26; }
     .btn-s { background: #EFECE6; color: #2B2A27; border: 1px solid #DDD6CA; transition: .15s; } .btn-s:hover { background: #E5E0D8; }
     .inp { background: #FAF9F6; border: 1px solid #D6CFC3; color: #2B2A27; border-radius: 8px; } .inp:focus { outline: none; border-color: #C85A32; background: #FFF; }
-    input[type="range"].muji-slider { -webkit-appearance: none; width: 100%; height: 8px; background: #E5E0D8; border-radius: 999px; outline: none; }
-    input[type="range"].muji-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #C85A32; cursor: pointer; border: 2px solid #FFF; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-    input[type="range"].muji-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #C85A32; cursor: pointer; border: 2px solid #FFF; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-    .step-btn { width: 28px; height: 28px; border-radius: 6px; background: #FFF; border: 1px solid #D6CFC3; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; user-select: none; }
+    .step-btn { width: 26px; height: 26px; border-radius: 6px; background: #FFF; border: 1px solid #D6CFC3; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; user-select: none; }
     .step-btn:hover { border-color: #C85A32; color: #C85A32; background: #FFF7F4; }
     .ic { width: 15px; height: 15px; flex-shrink: 0; } .ic-sm { width: 14px; height: 14px; flex-shrink: 0; }
 
@@ -55,6 +52,23 @@
       border-radius: 0 0 12px 12px;
       box-shadow: 0 2px 8px rgba(43,42,39,.03);
     }
+
+    /* 細項標題 Tooltip（滑鼠移過去立刻出現說明） */
+    .rubric-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; cursor: help; }
+    .rubric-tip-box {
+      visibility: hidden; opacity: 0;
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      min-width: 170px; max-width: 240px;
+      background: #2B2A27; color: #FFF; font-weight: 400; font-size: 0.72rem; line-height: 1.4;
+      padding: 6px 10px; border-radius: 8px; text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,.18);
+      z-index: 40; pointer-events: none; transition: opacity .15s;
+    }
+    .rubric-tip-box::after {
+      content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border: 5px solid transparent; border-top-color: #2B2A27;
+    }
+    .rubric-tip:hover .rubric-tip-box { visibility: visible; opacity: 1; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -140,9 +154,8 @@
     </div>
   </main>
 
-  <!-- 視圖 3：評審資料夾頁籤工作區（1. 評分說明／2. 競賽題目／3. 評分頁面／4. 總成績預覽） -->
+  <!-- 視圖 3：評審資料夾頁籤工作區（精簡 3 頁籤：1. 評分說明／2. 競賽題目／3. 評分與總表） -->
   <main id="view-judge" class="hidden flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6">
-    <!-- 資料夾頁籤列 -->
     <div class="folder-tabs-bar justify-between">
       <div class="flex flex-wrap items-end gap-1">
         <button id="judge-tab-btn-guide" onclick="switchJudgeTab('guide')" class="folder-tab">
@@ -152,10 +165,7 @@
           <i data-lucide="file-text" class="ic"></i><span>2. 競賽題目</span>
         </button>
         <button id="judge-tab-btn-score" onclick="switchJudgeTab('score')" class="folder-tab">
-          <i data-lucide="clipboard-check" class="ic"></i><span>3. 評分頁面</span>
-        </button>
-        <button id="judge-tab-btn-overview" onclick="switchJudgeTab('overview')" class="folder-tab">
-          <i data-lucide="list-checks" class="ic"></i><span>4. 總成績預覽</span>
+          <i data-lucide="table-2" class="ic"></i><span>3. 評分與總表</span>
         </button>
       </div>
       <div class="flex items-center gap-2 pb-2">
@@ -163,7 +173,7 @@
           <i data-lucide="external-link" class="ic-sm text-[#6E6A63]"></i><span>另開分頁看簡報</span>
         </a>
         <button id="judge-quick-start-btn" onclick="switchJudgeTab('score')" class="btn-p px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-sm">
-          <span>進入評分頁面</span><i data-lucide="arrow-right" class="ic-sm"></i>
+          <span>進入評分與總表</span><i data-lucide="arrow-right" class="ic-sm"></i>
         </button>
       </div>
     </div>
@@ -175,7 +185,7 @@
           <i data-lucide="presentation" class="ic text-[#C85A32]"></i>
           <h2 class="font-bold text-sm sm:text-base">115學年度資訊科技應用競賽 評分標準與操作說明</h2>
         </div>
-        <span class="text-xs text-[#6E6A63]">可使用簡報下方控制列或鍵盤方向鍵翻頁，閱讀完畢請切換至「3. 評分頁面」</span>
+        <span class="text-xs text-[#6E6A63]">可使用簡報下方控制列或鍵盤方向鍵翻頁，閱讀完畢請切換至「3. 評分與總表」</span>
       </div>
       <div class="w-full bg-white h-[72vh] min-h-[420px]">
         <iframe
@@ -194,107 +204,30 @@
         <div class="flex flex-wrap items-center gap-3">
           <i data-lucide="file-text" class="ic text-[#C85A32]"></i>
           <label class="text-sm font-bold">選擇組別題目：</label>
-          <select id="judge-topic-category-select" onchange="onJudgeTopicCategoryChange()" class="inp px-3 py-1.5 text-sm font-bold text-[#C85A32] bg-white"></select>
+          <select id="judge-topic-category-select" onchange="renderJudgeTopicPdf()" class="inp px-3 py-1.5 text-sm font-bold text-[#C85A32] bg-white"></select>
         </div>
         <div id="topic-open-external-wrap"></div>
       </div>
       <div id="topic-pdf-container" class="w-full bg-white h-[72vh] min-h-[420px] flex items-center justify-center"></div>
     </section>
 
-    <!-- 頁籤 3：評分頁面 -->
-    <section id="judge-panel-score" class="hidden folder-panel p-4 sm:p-5">
-      <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl p-4 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <!-- 頁籤 3：評分與總表（合併評分與總覽，細項標題懸停顯示官方說明） -->
+    <section id="judge-panel-score" class="hidden folder-panel p-4 sm:p-5 space-y-4">
+      <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
-          <label class="text-sm font-bold">負責組別：</label>
+          <label class="text-sm font-bold">評分組別：</label>
           <select id="judge-category-select" onchange="onJudgeCategoryChange()" class="inp px-3 py-2 text-sm font-bold text-[#C85A32] bg-white"></select>
-          <span id="judge-rubric-badge" class="px-2.5 py-1 rounded-md bg-white border border-[#E5E0D8] text-xs text-[#6E6A63]"></span>
+          <span id="judge-summary-stats" class="text-xs sm:text-sm text-[#6E6A63]"></span>
         </div>
-        <div class="flex items-center gap-4 text-xs sm:text-sm">
-          <div>總數：<strong id="judge-total-count">0</strong></div>
-          <div>已評：<strong id="judge-done-count" class="text-[#4F7759]">0</strong></div>
-          <div>未評：<strong id="judge-pending-count" class="text-[#C85A32]">0</strong></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-6 border border-[#E5E0D8] rounded-xl p-4 sm:p-5 flex flex-col">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3 w-full">
-            <button onclick="navigateWork(-1)" class="btn-s px-3 py-2 rounded-lg text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1"><i data-lucide="chevron-left" class="ic-sm"></i>上一件</button>
-            <select id="judge-work-select" onchange="onJudgeWorkChange()" class="inp flex-1 min-w-0 w-full truncate px-3 py-2 text-sm font-bold"></select>
-            <button onclick="navigateWork(1)" class="btn-s px-3 py-2 rounded-lg text-xs font-bold shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1">下一件<i data-lucide="chevron-right" class="ic-sm"></i></button>
-          </div>
-
-          <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg p-3.5 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <div><span class="text-[#6E6A63]">隊伍：</span><strong id="work-team-label"></strong></div>
-              <div><span class="text-[#6E6A63]">作品：</span><strong id="work-title-label"></strong></div>
-              <div id="work-account-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EBF3ED] text-[#4F7759] font-bold">
-                <i data-lucide="user" class="w-3 h-3"></i><span>競賽帳號：</span><span id="work-account-label" class="font-mono"></span>
-              </div>
-            </div>
-            <div id="work-external-links"></div>
-          </div>
-
-          <div id="work-linked-panel" class="rounded-xl border border-[#E5E0D8] bg-[#FAF9F6] p-6 sm:p-8 flex flex-col items-center justify-center text-center min-h-[340px]"></div>
-        </div>
-
-        <div class="lg:col-span-6 border border-[#E5E0D8] rounded-xl p-4 sm:p-5">
-          <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E5E0D8]">
-            <div>
-              <h3 class="font-bold text-base">評分指標與給分</h3>
-              <p id="rubric-subtitle" class="text-xs text-[#6E6A63] mt-0.5"></p>
-            </div>
-            <div class="text-right">
-              <span class="text-xs text-[#6E6A63] block">總計</span>
-              <span id="judge-current-total" class="text-2xl font-bold text-[#C85A32]">0</span><span class="text-xs text-[#6E6A63]"> / 100</span>
-            </div>
-          </div>
-
-          <div id="rubric-sliders-container" class="space-y-4 mb-5"></div>
-
-          <div class="mb-4">
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="text-sm font-bold">質性評語與建議</label>
-              <button type="button" onclick="insertQuickComment()" class="text-xs text-[#C85A32] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>插入常用評語</button>
-            </div>
-            <textarea id="judge-comment-input" rows="4" placeholder="請輸入優點肯定或改進建議..." class="inp w-full p-3 text-sm"></textarea>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <button type="button" onclick="saveJudgeScore(false)" class="btn-p flex-1 py-3 rounded-xl font-bold text-sm shadow-sm inline-flex items-center justify-center gap-1.5"><i data-lucide="check" class="ic"></i>儲存本件評分</button>
-            <button type="button" onclick="saveJudgeScore(true)" class="btn-s px-4 py-3 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-1">儲存並跳下一件<i data-lucide="chevron-right" class="ic-sm"></i></button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 頁籤 4：總成績預覽 -->
-    <section id="judge-panel-overview" class="hidden folder-panel p-4 sm:p-5 space-y-4">
-      <div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <label class="text-sm font-bold">檢視組別：</label>
-          <select id="judge-overview-category-select" onchange="onJudgeOverviewCategoryChange()" class="inp px-3 py-2 text-sm font-bold text-[#C85A32] bg-white"></select>
-          <span id="judge-overview-summary" class="text-xs text-[#6E6A63]"></span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs text-[#6E6A63]">
-          <span class="px-2.5 py-1 rounded bg-[#F7ECE6] text-[#C85A32] font-bold">總評選日提示：可直接使用 − / + 微調總成績並按「儲存」</span>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded bg-[#F7ECE6] text-[#C85A32] font-bold">滑鼠移到評分細項標題上，會顯示詳細評分說明</span>
         </div>
       </div>
 
       <div class="border border-[#E5E0D8] rounded-xl overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-[#FAF9F6] border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
-              <th class="py-3 px-4 font-bold whitespace-nowrap">競賽編號（點開作品）</th>
-              <th class="py-3 px-4 font-bold whitespace-nowrap">競賽帳號</th>
-              <th class="py-3 px-4 font-bold">作品名稱</th>
-              <th class="py-3 px-4 font-bold text-center whitespace-nowrap">細項配分</th>
-              <th class="py-3 px-4 font-bold text-center whitespace-nowrap text-[#C85A32]">總成績（可微調）</th>
-              <th class="py-3 px-4 font-bold whitespace-nowrap">狀態</th>
-              <th class="py-3 px-4 font-bold text-right whitespace-nowrap">操作</th>
-            </tr>
-          </thead>
-          <tbody id="judge-overview-tbody" class="divide-y divide-[#E5E0D8]"></tbody>
+          <thead id="judge-score-thead"></thead>
+          <tbody id="judge-score-tbody" class="divide-y divide-[#E5E0D8]"></tbody>
         </table>
       </div>
     </section>
@@ -457,6 +390,27 @@
     </div>
   </main>
 
+  <!-- 評語編輯彈窗 -->
+  <div id="comment-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="muji-card w-full max-w-md p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5E0D8] pb-3">
+        <div>
+          <h4 class="font-bold text-base">質性評語與建議</h4>
+          <p id="comment-modal-work-label" class="text-xs text-[#C85A32] font-bold mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeCommentModal()" class="text-[#6E6A63] hover:text-[#2B2A27]"><i data-lucide="x" class="ic"></i></button>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="insertQuickCommentModal()" class="text-xs text-[#C85A32] hover:underline font-medium inline-flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>插入常用評語</button>
+      </div>
+      <textarea id="comment-modal-textarea" rows="5" placeholder="請輸入本件作品的優點肯定或改進建議..." class="inp w-full p-3 text-sm"></textarea>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeCommentModal()" class="btn-s px-4 py-2 rounded-lg text-sm font-bold">取消</button>
+        <button type="button" onclick="saveCommentModal()" class="btn-p px-5 py-2 rounded-lg text-sm font-bold">儲存評語</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 提示視窗 -->
   <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
     <div class="muji-card w-full max-w-sm p-6 text-center shadow-xl">
@@ -471,7 +425,6 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXD8q6qcIcBoyeKWW3VMF4yyq2QLTCFv2RPPBP8KhvNfvzGqF7TWfxqLuSKG68RY3F/exec";
 
     // 各組競賽題目 PDF 連結設定區（支援 Google 雲端硬碟連結 或 GitHub 資料夾路徑如 "pdf/g1.pdf"）
-    // 還沒蒐集好的組別保留空字串 "" 即可，系統會自動顯示「題目準備中」
     const TOPIC_PDF_URLS = {
       "國小 Scratch 動畫公開組": "https://drive.google.com/file/d/1Kh4aKPScsLhK21o1rb_nLHC7hwCXkUQ_/view?usp=sharing",
       "國小 Scratch 動畫挑戰組": "https://drive.google.com/file/d/1Vn-fpyCdgy1skpNRao_HQ9H5oaXUQRWk/view?usp=sharing",
@@ -487,7 +440,7 @@
     const $ = id => document.getElementById(id);
 
     let appState = { superAdmin: null, coAdmins: [], judges: [], works: [], scores: {} };
-    let currentUser = null, currentJudgeCategory = "", currentJudgeWorkId = "";
+    let currentUser = null, currentJudgeCategory = "", editingCommentWorkId = "";
 
     const refreshIcons = () => window.lucide?.createIcons?.();
     const formatPdfPreviewUrl = url => {
@@ -500,9 +453,27 @@
       return u;
     };
 
-    const getRubric = cat => cat === "國中 APP 遊戲組" ? { label: "APP 遊戲組（30/30/35/5）", criteria: [{k:"c1",n:"創意與遊戲趣味性",m:30,d:"主題原創度與關卡巧思"},{k:"c2",n:"程式邏輯與技術難度",m:30,d:"變數運算與架構完整性"},{k:"c3",n:"操作流暢度與介面體驗",m:35,d:"觸控反應、美感與音效"},{k:"c4",n:"作品完整度與說明",m:5,d:"規則清晰與完成度"}] }
-      : cat === "國中 APP 生活應用組" ? { label: "APP 生活應用組（60/15/20/5）", criteria: [{k:"c1",n:"問題解決與實用價值",m:60,d:"切合需求與推廣價值"},{k:"c2",n:"介面設計與體驗",m:15,d:"直覺性與動線友善度"},{k:"c3",n:"程式功能與資料處理",m:20,d:"感測器應用與穩定度"},{k:"c4",n:"作品完整度與呈現",m:5,d:"展示完整性與引導"}] }
-      : { label: "Scratch 組別（30/30/30/10）", criteria: [{k:"c1",n:"創意發想與主題契合",m:30,d:"故事創意與主題深度"},{k:"c2",n:"程式邏輯與結構設計",m:30,d:"積木精準度與邏輯性"},{k:"c3",n:"美術視覺與互動體驗",m:30,d:"角色繪製與操作流暢"},{k:"c4",n:"完整度與操作說明",m:10,d:"說明欄與版權標註"}] };
+    // 官方 3 大評分標準（滑鼠移到標題顯示說明文字）
+    const getRubric = cat => cat === "國中 APP 遊戲組"
+      ? [
+          { k: "c1", n: "技巧性", m: 30, d: "程式寫作能力、技巧、流暢度。" },
+          { k: "c2", n: "完整性", m: 30, d: "作品完成度。" },
+          { k: "c3", n: "創意性", m: 35, d: "作品的創意、美觀、畫面角色安排妥適。" },
+          { k: "c4", n: "創用CC標示", m: 5, d: "在作品內標示創用CC。" }
+        ]
+      : cat === "國中 APP 生活應用組"
+      ? [
+          { k: "c1", n: "正確完成要求", m: 60, d: "能正確完成題目要求。" },
+          { k: "c2", n: "UI介面", m: 15, d: "UI介面流暢易用。" },
+          { k: "c3", n: "新增與實用", m: 20, d: "題目要求以外新增功能及實用程度。" },
+          { k: "c4", n: "創用CC標示", m: 5, d: "創用CC標示。" }
+        ]
+      : [
+          { k: "c1", n: "運算思維能力", m: 30, d: "技術力、技能。" },
+          { k: "c2", n: "素養主題表達", m: 30, d: "表達力、知識。" },
+          { k: "c3", n: "多元創造運用", m: 30, d: "創造力、情意。" },
+          { k: "c4", n: "特殊加分", m: 10, d: "特殊性、例外。" }
+        ];
 
     function setLoading(on, msg) { if (msg) $("cloud-loading-bar").textContent = msg; $("cloud-loading-bar").classList.toggle("hidden", !on); }
     function setCloudBadge(txt, ok = true) { $("cloud-status-pill").classList.remove("hidden"); $("cloud-status-text").textContent = txt; $("cloud-dot").className = `w-2 h-2 rounded-full ${ok ? "bg-[#4F7759]" : "bg-[#C85A32]"}`; }
@@ -586,16 +557,15 @@
     }
     function logout() { currentUser = null; $("login-username").value = ""; $("login-password").value = ""; renderRoute(); }
 
-    /* 評審資料夾頁籤工作區 */
+    /* 評審 3 頁籤工作區 */
     function switchJudgeTab(tab) {
-      ["guide", "topics", "score", "overview"].forEach(k => {
+      ["guide", "topics", "score"].forEach(k => {
         $("judge-panel-" + k).classList.toggle("hidden", k !== tab);
         $("judge-tab-btn-" + k).classList.toggle("active", k === tab);
       });
       $("judge-quick-start-btn").classList.toggle("hidden", tab !== "guide");
       if (tab === "topics") renderJudgeTopicPdf();
-      if (tab === "score") onJudgeCategoryChange();
-      if (tab === "overview") renderJudgeOverviewTable();
+      if (tab === "score") renderJudgeScoreTable();
       refreshIcons();
     }
 
@@ -605,17 +575,10 @@
       const opts = finalCats.map(c => `<option value="${c}">${c}</option>`).join("");
       $("judge-category-select").innerHTML = opts;
       $("judge-topic-category-select").innerHTML = opts;
-      $("judge-overview-category-select").innerHTML = opts;
       currentJudgeCategory = finalCats[0];
       $("judge-category-select").value = currentJudgeCategory;
       $("judge-topic-category-select").value = currentJudgeCategory;
-      $("judge-overview-category-select").value = currentJudgeCategory;
-      onJudgeCategoryChange();
       switchJudgeTab("guide");
-    }
-
-    function onJudgeTopicCategoryChange() {
-      renderJudgeTopicPdf();
     }
 
     function renderJudgeTopicPdf() {
@@ -623,7 +586,6 @@
       const rawUrl = (TOPIC_PDF_URLS[cat] || "").trim();
       const wrap = $("topic-open-external-wrap");
       const container = $("topic-pdf-container");
-
       if (!rawUrl) {
         wrap.innerHTML = "";
         container.innerHTML = `
@@ -637,7 +599,6 @@
         refreshIcons();
         return;
       }
-
       const previewUrl = formatPdfPreviewUrl(rawUrl);
       wrap.innerHTML = `<a href="${rawUrl}" target="_blank" rel="noopener" class="btn-s px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="external-link" class="ic-sm text-[#6E6A63]"></i><span>另開新分頁看 PDF</span></a>`;
       container.innerHTML = `<iframe src="${previewUrl}" style="width:100%;height:100%;border:0;"></iframe>`;
@@ -647,152 +608,157 @@
     function onJudgeCategoryChange() {
       currentJudgeCategory = $("judge-category-select").value;
       $("judge-topic-category-select").value = currentJudgeCategory;
-      $("judge-overview-category-select").value = currentJudgeCategory;
-      const r = getRubric(currentJudgeCategory);
-      $("judge-rubric-badge").textContent = r.label; $("rubric-subtitle").textContent = r.label;
-      const works = appState.works.filter(w => w.category === currentJudgeCategory), jid = currentUser.data.id;
-      const done = works.filter(w => appState.scores[w.id]?.[jid]).length;
-      $("judge-total-count").textContent = works.length; $("judge-done-count").textContent = done; $("judge-pending-count").textContent = works.length - done;
-      if (!works.length) { $("judge-work-select").innerHTML = `<option value="">（尚無作品）</option>`; currentJudgeWorkId = ""; return renderJudgeWorkDetail(); }
-      $("judge-work-select").innerHTML = works.map(w => `<option value="${w.id}">${appState.scores[w.id]?.[jid] ? "● [已評]" : "○ [未評]"} ${w.team}${w.account ? ` (${w.account})` : ""} - ${w.title}</option>`).join("");
-      if (!works.some(w => w.id === currentJudgeWorkId)) currentJudgeWorkId = works[0].id;
-      $("judge-work-select").value = currentJudgeWorkId; renderJudgeWorkDetail();
+      renderJudgeScoreTable();
     }
 
-    function onJudgeOverviewCategoryChange() {
-      currentJudgeCategory = $("judge-overview-category-select").value;
-      $("judge-category-select").value = currentJudgeCategory;
-      $("judge-topic-category-select").value = currentJudgeCategory;
-      renderJudgeOverviewTable();
-    }
-
-    function renderJudgeOverviewTable() {
-      const cat = $("judge-overview-category-select").value;
+    function renderJudgeScoreTable() {
+      const cat = $("judge-category-select").value;
+      const rubric = getRubric(cat);
       const works = appState.works.filter(w => w.category === cat);
       const jid = currentUser.data.id;
       const done = works.filter(w => appState.scores[w.id]?.[jid]).length;
-      $("judge-overview-summary").textContent = `本組共 ${works.length} 件 ｜ 已評 ${done} 件 ｜ 未評 ${works.length - done} 件`;
+      $("judge-summary-stats").innerHTML = `本組共 <strong>${works.length}</strong> 件 ｜ 已評 <strong class="text-[#4F7759]">${done}</strong> 件 ｜ 未評 <strong class="text-[#C85A32]">${works.length - done}</strong> 件`;
 
-      $("judge-overview-tbody").innerHTML = works.length ? works.map(w => {
+      // 動態表頭（含滑鼠懸停 Tooltip 說明）
+      $("judge-score-thead").innerHTML = `
+        <tr class="bg-[#FAF9F6] border-b border-[#E5E0D8] text-xs text-[#6E6A63]">
+          <th class="py-3 px-3 font-bold whitespace-nowrap">競賽編號</th>
+          <th class="py-3 px-3 font-bold whitespace-nowrap">競賽帳號</th>
+          <th class="py-3 px-3 font-bold min-w-[140px]">作品名稱</th>
+          ${rubric.map(c => `
+            <th class="py-3 px-2 font-bold text-center whitespace-nowrap">
+              <div class="rubric-tip">
+                <span>${c.n}</span><span class="text-[#C85A32]">(${c.m})</span>
+                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-[#9C9588]"></i>
+                <div class="rubric-tip-box">${c.d}</div>
+              </div>
+            </th>
+          `).join("")}
+          <th class="py-3 px-3 font-bold text-center whitespace-nowrap text-[#C85A32]">總成績</th>
+          <th class="py-3 px-2 font-bold text-center whitespace-nowrap">狀態</th>
+          <th class="py-3 px-3 font-bold text-right whitespace-nowrap">操作</th>
+        </tr>`;
+
+      $("judge-score-tbody").innerHTML = works.length ? works.map(w => {
         const sc = appState.scores[w.id]?.[jid];
+        const c1 = sc ? sc.c1 : 0, c2 = sc ? sc.c2 : 0, c3 = sc ? sc.c3 : 0, c4 = sc ? sc.c4 : 0;
         const total = sc ? sc.total : 0;
+        const hasComment = Boolean(sc?.comment?.trim());
         const absent = w.title.includes("【缺繳】") || !w.url;
         const teamCell = absent
           ? `<span class="font-bold text-gray-500">${w.team}</span>`
           : `<a href="${w.url}" target="_blank" rel="noopener" class="font-bold text-[#C85A32] hover:underline inline-flex items-center gap-1" title="點此另開新分頁檢視作品"><span>${w.team}</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>`;
-        const detail = sc ? `${sc.c1} / ${sc.c2} / ${sc.c3} / ${sc.c4}` : `<span class="text-gray-400">尚未評分</span>`;
         const statusBadge = sc
           ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#EBF3ED] text-[#4F7759]">已評</span>`
           : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#F7ECE6] text-[#C85A32]">未評</span>`;
         return `<tr class="hover:bg-[#FAF9F6] ${absent ? "bg-gray-50/70" : ""}">
-          <td class="py-3 px-4 whitespace-nowrap">${teamCell}</td>
-          <td class="py-3 px-4 font-mono text-xs text-[#4F7759] whitespace-nowrap">${w.account || "-"}</td>
-          <td class="py-3 px-4 max-w-xs truncate" title="${w.title}">${w.title}</td>
-          <td class="py-3 px-4 text-center text-xs text-[#6E6A63] whitespace-nowrap">${detail}</td>
-          <td class="py-2.5 px-4 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <button type="button" onclick="stepOverviewTotal('${w.id}', -1)" class="step-btn" title="減 1 分">−</button>
-              <input type="number" min="0" max="100" value="${total}" id="ov-total-${w.id}" class="inp w-14 px-1.5 py-1 text-center font-bold text-sm text-[#C85A32]" />
-              <button type="button" onclick="stepOverviewTotal('${w.id}', 1)" class="step-btn" title="加 1 分">+</button>
+          <td class="py-2.5 px-3 whitespace-nowrap">${teamCell}</td>
+          <td class="py-2.5 px-3 font-mono text-xs text-[#4F7759] whitespace-nowrap">${w.account || "-"}</td>
+          <td class="py-2.5 px-3 max-w-[180px] truncate" title="${w.title}">${w.title}</td>
+          ${[c1,c2,c3,c4].map((val, idx) => {
+            const c = rubric[idx];
+            return `<td class="py-2.5 px-1.5 text-center whitespace-nowrap">
+              <input type="number" min="0" max="${c.m}" value="${val}" id="sc-${w.id}-${c.k}"
+                oninput="recalcRowTotal('${w.id}', '${cat}')"
+                class="inp w-14 px-1 py-1 text-center font-bold text-sm" />
+            </td>`;
+          }).join("")}
+          <td class="py-2.5 px-2 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="stepRowTotal('${w.id}', -1)" class="step-btn" title="減 1 分">−</button>
+              <input type="number" min="0" max="100" value="${total}" id="sc-total-${w.id}" class="inp w-14 px-1 py-1 text-center font-bold text-sm text-[#C85A32]" />
+              <button type="button" onclick="stepRowTotal('${w.id}', 1)" class="step-btn" title="加 1 分">+</button>
             </div>
           </td>
-          <td class="py-3 px-4 whitespace-nowrap">${statusBadge}</td>
-          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-            <button type="button" onclick="saveOverviewTotal('${w.id}')" class="btn-p px-2.5 py-1.5 rounded-lg text-xs font-bold">儲存</button>
-            <button type="button" onclick="jumpToScoreWork('${w.id}')" class="btn-s px-2.5 py-1.5 rounded-lg text-xs font-bold">細評</button>
+          <td class="py-2.5 px-2 text-center whitespace-nowrap">${statusBadge}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="openCommentModal('${w.id}')" class="btn-s px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 ${hasComment ? 'border-[#C85A32] text-[#C85A32]' : ''}" title="${hasComment ? '已填寫評語，點擊檢視/修改' : '填寫評語'}">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>${hasComment ? '已評語' : '評語'}</span>
+            </button>
+            <button type="button" onclick="saveRowScore('${w.id}', '${cat}')" class="btn-p px-2.5 py-1.5 rounded-lg text-xs font-bold">儲存</button>
           </td>
         </tr>`;
-      }).join("") : `<tr><td colspan="7" class="py-10 text-center text-[#6E6A63]">本組目前尚無作品資料</td></tr>`;
+      }).join("") : `<tr><td colspan="10" class="py-10 text-center text-[#6E6A63]">本組目前尚無作品資料</td></tr>`;
       refreshIcons();
     }
 
-    function stepOverviewTotal(workId, delta) {
-      const inp = $("ov-total-" + workId);
-      if (!inp) return;
-      const v = Math.min(100, Math.max(0, (parseInt(inp.value, 10) || 0) + delta));
-      inp.value = v;
+    function recalcRowTotal(workId, cat) {
+      const rubric = getRubric(cat);
+      let sum = 0;
+      rubric.forEach(c => {
+        const inp = $(`sc-${workId}-${c.k}`);
+        if (!inp) return;
+        let v = parseInt(inp.value, 10);
+        if (isNaN(v)) v = 0;
+        if (v < 0) v = 0;
+        if (v > c.m) v = c.m;
+        inp.value = v;
+        sum += v;
+      });
+      const tInp = $(`sc-total-${workId}`);
+      if (tInp) tInp.value = Math.min(100, sum);
     }
 
-    async function saveOverviewTotal(workId) {
-      const inp = $("ov-total-" + workId);
-      if (!inp) return;
-      const newTotal = Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0));
-      inp.value = newTotal;
+    function stepRowTotal(workId, delta) {
+      const tInp = $(`sc-total-${workId}`);
+      if (!tInp) return;
+      tInp.value = Math.min(100, Math.max(0, (parseInt(tInp.value, 10) || 0) + delta));
+    }
+
+    async function saveRowScore(workId, cat) {
+      const rubric = getRubric(cat);
       const jid = currentUser.data.id;
-      const ex = appState.scores[workId]?.[jid] || { c1: 0, c2: 0, c3: 0, c4: 0, total: 0, comment: "" };
-      (appState.scores[workId] ||= {})[jid] = { ...ex, total: newTotal, updatedAt: new Date().toISOString() };
+      const ex = appState.scores[workId]?.[jid] || {};
+      const vals = {};
+      rubric.forEach(c => {
+        const inp = $(`sc-${workId}-${c.k}`);
+        vals[c.k] = Math.min(c.m, Math.max(0, parseInt(inp?.value, 10) || 0));
+      });
+      const total = Math.min(100, Math.max(0, parseInt($(`sc-total-${workId}`)?.value, 10) || 0));
+      (appState.scores[workId] ||= {})[jid] = {
+        ...vals,
+        total,
+        comment: ex.comment || "",
+        updatedAt: new Date().toISOString()
+      };
       await saveState();
-      renderJudgeOverviewTable();
-      showModal("總成績已更新", `已將本件總成績儲存為 ${newTotal} 分並同步至 Google 雲端。`);
+      renderJudgeScoreTable();
+      showModal("已同步雲端", `總成績 ${total} 分已儲存並同步至 Google 試算表。`);
     }
 
-    function jumpToScoreWork(workId) {
-      currentJudgeWorkId = workId;
-      switchJudgeTab("score");
-      $("judge-work-select").value = workId;
-      renderJudgeWorkDetail();
+    /* 評語彈窗 */
+    function openCommentModal(workId) {
+      const w = appState.works.find(x => x.id === workId);
+      if (!w) return;
+      editingCommentWorkId = workId;
+      $("comment-modal-work-label").textContent = `${w.team} － ${w.title}`;
+      $("comment-modal-textarea").value = appState.scores[workId]?.[currentUser.data.id]?.comment || "";
+      $("comment-modal").classList.remove("hidden");
+      refreshIcons();
     }
-
-    function onJudgeWorkChange() { currentJudgeWorkId = $("judge-work-select").value; renderJudgeWorkDetail(); }
-    function navigateWork(off) {
-      const works = appState.works.filter(w => w.category === currentJudgeCategory); if (!works.length) return;
-      currentJudgeWorkId = works[(works.findIndex(w => w.id === currentJudgeWorkId) + off + works.length) % works.length].id;
-      $("judge-work-select").value = currentJudgeWorkId; renderJudgeWorkDetail();
+    function closeCommentModal() {
+      $("comment-modal").classList.add("hidden");
+      editingCommentWorkId = "";
     }
-    function renderJudgeWorkDetail() {
-      const w = appState.works.find(x => x.id === currentJudgeWorkId);
-      if (!w) {
-        $("work-team-label").textContent = "-"; $("work-title-label").textContent = "尚無作品";
-        $("work-account-badge").classList.add("hidden"); $("work-external-links").innerHTML = "";
-        $("work-linked-panel").innerHTML = `<p class="text-sm text-[#6E6A63]">本組目前尚無參賽作品</p>`;
-        return renderRubricSliders(null);
-      }
-      $("work-team-label").textContent = w.team; $("work-title-label").textContent = w.title;
-      if (w.account?.trim()) { $("work-account-label").textContent = w.account.trim(); $("work-account-badge").classList.remove("hidden"); }
-      else $("work-account-badge").classList.add("hidden");
-      const absent = w.title.includes("【缺繳】") || !w.url;
-      if (absent) {
-        $("work-external-links").innerHTML = `<span class="px-2 py-0.5 rounded bg-[#EFECE6] text-[#6E6A63] font-bold">缺繳</span>`;
-        $("work-linked-panel").innerHTML = `<div class="max-w-md"><div class="w-12 h-12 rounded-full bg-[#EFECE6] text-[#6E6A63] flex items-center justify-center mx-auto mb-3"><i data-lucide="file-x-2" class="w-6 h-6"></i></div><h4 class="text-lg font-bold mb-1">本隊未上傳作品（缺繳）</h4><p class="text-xs text-[#6E6A63] mb-4">保留連號紀錄，可直接標記 0 分並跳下一件。</p><button type="button" onclick="markAbsentZeroAndNext()" class="btn-p px-4 py-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1">一鍵標記缺繳 0 分並跳下一件<i data-lucide="chevron-right" class="ic-sm"></i></button></div>`;
-      } else {
-        $("work-external-links").innerHTML = `<a href="${w.url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-white border border-[#D6CFC3] hover:border-[#C85A32] font-bold inline-flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5 text-[#6E6A63]"></i>新分頁開啟</a>`;
-        $("work-linked-panel").innerHTML = `<div class="max-w-md space-y-4"><div class="w-14 h-14 rounded-full bg-[#F7ECE6] text-[#C85A32] flex items-center justify-center mx-auto"><i data-lucide="external-link" class="w-7 h-7"></i></div><div><h4 class="text-lg font-bold">${w.team} － ${w.title}</h4>${w.account ? `<p class="text-sm font-bold text-[#4F7759] mt-1 font-mono">by ${w.account}</p>` : ""}</div><p class="text-xs text-[#6E6A63] leading-relaxed">請確認已在同一個瀏覽器登入 <strong>宜蘭縣網 / tmail</strong>，再點擊下方按鈕開啟作品。</p><a href="${w.url}" target="_blank" rel="noopener" class="btn-p px-6 py-3 rounded-xl text-sm font-bold shadow-sm inline-flex items-center gap-2"><i data-lucide="external-link" class="ic"></i>以新分頁開啟作品</a></div>`;
-      }
-      renderRubricSliders(w); refreshIcons();
+    function insertQuickCommentModal() {
+      const t = $("comment-modal-textarea");
+      const s = "主題切合生活情境，程式邏輯清晰且操作流暢，若能強化介面提示細節將更完善。";
+      t.value = t.value ? `${t.value}\n${s}` : s;
     }
-    function renderRubricSliders(w) {
-      if (!w) { $("rubric-sliders-container").innerHTML = ""; $("judge-current-total").textContent = "0"; $("judge-comment-input").value = ""; return; }
-      const ex = appState.scores[w.id]?.[currentUser.data.id] || { c1:0, c2:0, c3:0, c4:0, comment:"" };
-      $("rubric-sliders-container").innerHTML = getRubric(currentJudgeCategory).criteria.map(c => {
-        const v = ex[c.k] || 0;
-        return `<div class="bg-[#FAF9F6] border border-[#E5E0D8] rounded-lg p-3">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-xs sm:text-sm font-bold">${c.n}</span>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="stepScore('${c.k}',-1,${c.m})" class="step-btn">−</button>
-              <input type="number" min="0" max="${c.m}" value="${v}" id="num-${c.k}" oninput="syncFromInput('${c.k}',${c.m})" class="inp w-14 px-1.5 py-0.5 text-center font-bold text-sm text-[#C85A32]" />
-              <button type="button" onclick="stepScore('${c.k}',1,${c.m})" class="step-btn">+</button>
-              <span class="text-xs text-[#6E6A63]">/ ${c.m}</span>
-            </div>
-          </div>
-          <p class="text-[11px] text-[#6E6A63] mb-2">${c.d}</p>
-          <input type="range" min="0" max="${c.m}" value="${v}" id="slider-${c.k}" oninput="$('num-${c.k}').value=this.value;recalcTotal()" class="muji-slider" />
-        </div>`;
-      }).join("");
-      $("judge-comment-input").value = ex.comment || ""; recalcTotal();
+    async function saveCommentModal() {
+      if (!editingCommentWorkId) return;
+      const jid = currentUser.data.id;
+      const ex = appState.scores[editingCommentWorkId]?.[jid] || { c1: 0, c2: 0, c3: 0, c4: 0, total: 0 };
+      (appState.scores[editingCommentWorkId] ||= {})[jid] = {
+        ...ex,
+        comment: $("comment-modal-textarea").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      await saveState();
+      closeCommentModal();
+      renderJudgeScoreTable();
+      showModal("評語已儲存", "質性評語已同步至 Google 雲端。");
     }
-    function stepScore(k, d, m) { const n = $("num-"+k), s = $("slider-"+k), v = Math.min(m, Math.max(0, (parseInt(n.value,10)||0)+d)); n.value = v; s.value = v; recalcTotal(); }
-    function syncFromInput(k, m) { const n = $("num-"+k), v = Math.min(m, Math.max(0, parseInt(n.value,10)||0)); n.value = v; $("slider-"+k).value = v; recalcTotal(); }
-    function recalcTotal() { $("judge-current-total").textContent = ["c1","c2","c3","c4"].reduce((sum,k) => sum + parseInt($("num-"+k)?.value||0,10), 0); }
-    function insertQuickComment() { const t = $("judge-comment-input"), s = "主題切合生活情境，程式邏輯清晰且操作流暢，若能強化介面提示細節將更完善。"; t.value = t.value ? `${t.value}\n${s}` : s; }
-    async function saveJudgeScore(next) {
-      if (!currentJudgeWorkId) return;
-      const [c1,c2,c3,c4] = ["c1","c2","c3","c4"].map(k => parseInt($("num-"+k).value||0,10)), total = c1+c2+c3+c4;
-      (appState.scores[currentJudgeWorkId] ||= {})[currentUser.data.id] = { c1,c2,c3,c4,total, comment: $("judge-comment-input").value.trim(), updatedAt: new Date().toISOString() };
-      await saveState(); onJudgeCategoryChange();
-      if (next) navigateWork(1); else showModal("已同步雲端", `總分 ${total} 分與評語已儲存。`);
-    }
-    async function markAbsentZeroAndNext() { ["c1","c2","c3","c4"].forEach(k => { $("slider-"+k).value = 0; $("num-"+k).value = 0; }); $("judge-comment-input").value = "【缺繳】未上傳作品。"; recalcTotal(); await saveJudgeScore(true); }
 
     /* 管理後台 */
     const allowedAdminCats = () => currentUser.role === "super" ? CATEGORIES : (currentUser.data.categories?.filter(c => CATEGORIES.includes(c)) || CATEGORIES);
